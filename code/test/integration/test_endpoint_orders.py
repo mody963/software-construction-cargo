@@ -109,7 +109,7 @@ def _new_test_order(items=None):
         "warehouse_id": 1,
         "ship_to_client_id": 1,
         "bill_to_client_id": 1,
-        "items": items if items is not None else [{"item_id": 1, "amount": 1}],
+        "items": items if items is not None else [{"item_id": 1, "amount": 1, "unit_price": 5}],
     }
 
 
@@ -136,7 +136,7 @@ def test_post_order_201(_data: dict[str, str]) -> None:
         "ship_to_client_id": 1,
         "bill_to_client_id": 1,
         "items": [
-            {"item_id": 1, "amount": 3}
+            {"item_id": 1, "amount": 3, "unit_price": 5}
         ],
     }
 
@@ -160,7 +160,7 @@ def test_post_and_get_order_201(_data: dict[str, str]) -> None:
         "ship_to_client_id": 1,
         "bill_to_client_id": 1,
         "items": [
-            {"item_id": 1, "amount": 2}
+            {"item_id": 1, "amount": 2, "unit_price": 5}
         ],
     }
 
@@ -221,7 +221,7 @@ def test_post_orders_different_ids_simultaneously_201(_data: dict[str, str]) -> 
 
 def test_post_order_amount_more_than_stock_400(_data: dict[str, str]) -> None:
     # eenextreem grote hoeveelheid mag niet worden geaccept
-    body = _new_test_order([{"item_id": 1, "amount": 1000000000}])    
+    body = _new_test_order([{"item_id": 1, "amount": 1000000000, "unit_price": 5}])    
 
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
 
@@ -231,7 +231,7 @@ def test_post_order_amount_more_than_stock_400(_data: dict[str, str]) -> None:
 
 def test_post_order_amount_zero_400(_data: dict[str, str]) -> None:
 
-    body = _new_test_order([{"item_id": 1, "amount": 0}])  
+    body = _new_test_order([{"item_id": 1, "amount": 0, "unit_price": 5}])  
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
 
@@ -239,7 +239,7 @@ def test_post_order_amount_zero_400(_data: dict[str, str]) -> None:
 
 def test_post_order_amount_negative_400(_data: dict[str, str]) -> None:
 
-    body = _new_test_order([{"item_id": 1, "amount": -5}])
+    body = _new_test_order([{"item_id": 1, "amount": -5, "unit_price": 5}])
 
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
@@ -247,14 +247,14 @@ def test_post_order_amount_negative_400(_data: dict[str, str]) -> None:
   
 def test_post_order_same_item_twice_400(_data: dict[str, str]) -> None:
 
-    body = _new_test_order([{"item_id": 1, "amount": 2}, {"item_id": 1, "amount": 3}])
+    body = _new_test_order([{"item_id": 1, "amount": 2, "unit_price": 5}, {"item_id": 1, "amount": 3, "unit_price": 5}])
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
 
 
 
 def test_post_order_item_not_found_400(_data: dict[str, str]) -> None:
-    body = _new_test_order([{"item_id": 999999999, "amount": 1}])
+    body = _new_test_order([{"item_id": 999999999, "amount": 1, "unit_price": 5}])
 
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
