@@ -72,7 +72,10 @@ class BaseController:
 
                         if str(error) in {
                             "Order item amount must be greater than zero.",
-                            "Insufficient stock for order item."
+                            "Insufficient stock for order item.",
+                            "Duplicate item in order.",
+                            "Order item does not exist.",
+                            "Order client does not exist."
                         }:
                             return 400, {"error": str(error)}
 
