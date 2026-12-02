@@ -1,6 +1,8 @@
 import json
 from helpers import validator
 
+from enums_.resource import Resource
+
 
 class BaseController:
     GET_FUNCTIONS = {}
@@ -54,8 +56,16 @@ class BaseController:
                     return 400, {"error": error_message}
 
             if method == "POST":
-                selected_function(payload)
-                return 201, None
+                try:
+                    selected_function(payload)
+                    return 201, None
+
+                except ValueError as error:
+                    if resource == Resource.ORDERS:
+                        if str(error) == "An item with this key already exists.":
+                            return 409, {"error": str(error)}
+
+                    raise
 
             selected_function(resource_id, payload)
             return 200, None
