@@ -85,7 +85,6 @@ def test_get_client_invalid_id_string_integer_non_alphanumeric_not_found_400(_da
     print(response.text)
 
     assert response.status_code == 400
-
 #door de eerdere implementatie werken deze ook weer 
 
 def test_delete_clients_collection_not_allowed_405(_data: dict[str, str]) -> None:
