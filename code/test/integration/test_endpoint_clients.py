@@ -136,7 +136,16 @@ def test_post_client_201(_data: dict[str, str]) -> None:
 
     response: requests.Response = requests.post(url, headers={'API_KEY': _data['api_key']}, json=json_body)
 
-    assert response.status_code == 201
+    try:
+        assert response.status_code == 201
+    finally:
+        if response.status_code == 201:
+            delete_response = requests.delete(
+                f"{url}/{json_body['id']}",
+                headers={'API_KEY': _data['api_key']}
+            )
+
+            assert delete_response.status_code == 200
 
 
 def test_post_and_get_client_201(_data: dict[str, str]) -> None:
@@ -155,13 +164,26 @@ def test_post_and_get_client_201(_data: dict[str, str]) -> None:
     }
 
     post_response: requests.Response = requests.post(url, headers={'API_KEY': _data['api_key']}, json=json_body)
-    assert post_response.status_code == 201
+    try:
+        assert post_response.status_code == 201
 
-    # de POST endpoint geeft zelf geen body terug dus check via een losse GET of de client goed is aangemaakt
-    get_response: requests.Response = requests.get(f"{url}/999002", headers={'API_KEY': _data['api_key']})
-    assert get_response.status_code == 200
-    assert get_response.json()["name"] == "Test Klant Post-Get BV"
-    assert get_response.json()["city"] == "Rotterdam"
+        get_response: requests.Response = requests.get(
+            f"{url}/{json_body['id']}",
+            headers={'API_KEY': _data['api_key']}
+        )
+
+        assert get_response.status_code == 200
+        assert get_response.json()["name"] == "Test Klant Post-Get BV"
+        assert get_response.json()["city"] == "Rotterdam"
+
+    finally:
+        if post_response.status_code == 201:
+            delete_response = requests.delete(
+                f"{url}/{json_body['id']}",
+                headers={'API_KEY': _data['api_key']}
+            )
+
+            assert delete_response.status_code == 200
 
 
 def test_post_client_wrong_key_403(_data: dict[str, str]) -> None:
@@ -301,4 +323,3 @@ def test_delete_client_wrong_key_403(_data: dict[str, str]) -> None:
     response: requests.Response = requests.delete(url, headers={'API_KEY': NO_ACCESS_API_KEY})
 
     assert response.status_code == 403
-
