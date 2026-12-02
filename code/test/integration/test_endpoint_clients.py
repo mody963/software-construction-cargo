@@ -3,10 +3,11 @@ import requests
 from typing import Any  # omdat ik nog een oude versie heb werkt de any niet maar dat is nodig voor de typehinting
 # zorg dat je zelf de juiste api key invult voor de werkende tests 
 # en mocht je een foute key willen hebben qua test let er dan op. 
+
 @pytest.fixture
-def _data():
+def _data(test_api):
     return {
-        'host': 'localhost:3000', # hierdoor kan je als er een andere host is er makkelijker een verandering in maken
+        'host': test_api, # hierdoor kan je als er een andere host is er makkelijker een verandering in maken
         'api_path': '/api/v1/',
         'api_key': 'f4a5c6i7l8i9t0y1m2a3n4a5g6',
     }

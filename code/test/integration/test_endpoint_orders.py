@@ -7,9 +7,9 @@ from uuid import uuid4 # is voor unieke id creeatie
 # zorg dat je zelf de juiste api key invult voor de werkende tests 
 # en mocht je een foute key willen hebben qua test let er dan op. 
 @pytest.fixture
-def _data():
+def _data(test_api):
     return {
-        'host': 'localhost:3000',
+        'host': test_api, # hierdoor kan je als er een andere host is er makkelijker een verandering in maken
         'api_path': '/api/v1/',
         'api_key': 'r2e4c6e8i0v3i5n7g9s',
     }
@@ -17,6 +17,7 @@ def _data():
 
 
 NO_ACCESS_API_KEY = 'f4a5c6i7l8i9t0y1m2a3n4a5g6'
+# r2e4c6e8i0v3i5n7g9s
 
 # Get------------------------------------------------------------------------------------------------
 
