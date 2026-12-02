@@ -82,8 +82,18 @@ class BaseController:
                     raise
 
             # PUT
-            selected_function(resource_id, payload)
-            return 200, None
+            try:
+                selected_function(resource_id, payload)
+                return 200, None
+
+            except ValueError as error:
+                if (
+                    resource == Resource.ORDERS
+                    and str(error) == "Order does not exist."
+                ):
+                    return 404, {"error": str(error)}
+
+                raise
 
         # DELETE
         selected_function(resource_id)
