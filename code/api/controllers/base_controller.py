@@ -62,13 +62,17 @@ class BaseController:
 
                 except ValueError as error:
                     if resource == Resource.ORDERS:
+
                         if str(error) == "An item with this key already exists.":
                             return 409, {"error": str(error)}
 
-                    raise
+                        if str(error) in {
+                            "Order item amount must be greater than zero.",
+                            "Insufficient stock for order item."
+                        }:
+                            return 400, {"error": str(error)}
 
-            selected_function(resource_id, payload)
-            return 200, None
+                    raise
 
         selected_function(resource_id)
         return 200, None
