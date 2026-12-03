@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    container_name: cargohub-api-v2
+
+    network_mode: host
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./api:/app/api
+
+    command: python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
