@@ -70,11 +70,15 @@ class BaseController:
                     return 201, None
 
                 except ValueError as error:
-                    if resource == Resource.ORDERS:
 
-                        if str(error) == "An item with this key already exists.":
+                    # Duplicate ID validation
+                    if str(error) == "An item with this key already exists.":
+                        if resource == Resource.ORDERS:
                             return 409, {"error": str(error)}
 
+                        return 400, {"error": str(error)}
+
+                    if resource == Resource.ORDERS:
                         if str(error) in {
                             "Order item amount must be greater than zero.",
                             "Insufficient stock for order item.",
