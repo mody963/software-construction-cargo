@@ -630,6 +630,7 @@ def test_post_item_no_api_key_401(_data: dict[str, str]):
 
 def test_post_item_duplicate_code_400(_data: dict[str, str]):
     url = _data["url"] + "items"
+    headers = {"API_KEY": _data["api_key"]}
 
     item: dict[str, str | int | float] = {
         "id": 2005,
@@ -650,7 +651,17 @@ def test_post_item_duplicate_code_400(_data: dict[str, str]):
         "supplier_sku": "TEST-SKU-001",
     }
 
-    response = requests.post(url, json=item, headers={"API_KEY": _data["api_key"]})
+    # Create original item
+    response = requests.post(url, json=item, headers=headers)
+    assert response.status_code == 201
+
+    # Create item with a different ID but the same code
+    duplicate_item = item.copy()
+    duplicate_item["id"] = 2006
+
+    response = requests.post(
+        url, json=duplicate_item, headers=headers
+    )
 
     assert response.status_code in [400, 409]
 
