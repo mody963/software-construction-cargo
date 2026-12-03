@@ -92,10 +92,65 @@ stap 5:
 run dit:     exit
 hiermee ga je dus terug naar de lokale computer en zit je niet meer in je ssh session. 
 
+LAAT NOGSTEEDS DIE TERMINALS OPEN STAAN. 
+
 
 
 DEEL 3
 --------------------------------------------------------------------------------------------------------------------------------------------------------
+we hebben nu de verbinding met ssh gecontroleerd en de venv opgezet we gaan nu de postgresql connectie maken. 
+
+stap 1:
+voer in terminal 1 nu:          ssh -N -L 5433:127.0.0.1:5432 GEBRUIKERSNAAM@SERVER_IP
+
+hierbij weer op basis van-> 
+mo@SERVER_IP 
+daan@SERVER_IP
+fernando@SERVER_IP
+
+stap 2:
+alr ga nu effe uit je terminal, niet volledig sluiten en maak nu in de layer van code dus op dezelfde laag als .env.example
+hier ga je nu dus ook een .env file aanmaken. 
+DB_HOST=127.0.0.1
+DB_PORT=5433
+DB_NAME=cargohub_v2
+DB_USER=
+DB_PASSWORD=
+
+vul dit in met je eigen username en wachtwoord, deze heb ik je prive doorgestuurd. 
+
+stap 3:
+run dit:        python -c "from dotenv import load_dotenv; import os; from sqlalchemy import create_engine, text; load_dotenv(); engine = create_engine(os.environ['DATABASE_URL']); conn = engine.connect(); print(conn.execute(text('SELECT current_user, current_database()')).fetchone()); conn.close()"
+als deze goed runt krijg je ('username', 'cargohub_v2') te zien. 
+
+
+
+stap 4:
+we gaan nu de fast api applicatie opstarten 
+run dit:           python -m uvicorn api.main:app --reload
+open daarna:       http://localhost:8000/docs
+
+DIT HOEF JE MAAR 1X TE DOEN
+
+
+DEEL 4
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ste je wil nu opnieuw aan de carghub werken op een andere dag dan doe je:
+
+stap 1:
+terminal 1-> 
+run:     cd code2
+
+stap 2:
+terminal 1 ->
+als het nog niet is gestart dan windows:        .\.venv\Scripts\Activate.ps1
+mac:        source .venv/bin/activate
+
+terminal 2->
+run:         ssh -N -L 5433:127.0.0.1:5432 GEBRUIKERSNAAM@SERVER_IP
+
+terminal 1-> 
+run:         python -m uvicorn api.main:app --reload
 
 
 
