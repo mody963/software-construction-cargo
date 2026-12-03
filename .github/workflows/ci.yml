@@ -55,8 +55,17 @@ jobs:
     - name: Start API Server
       working-directory: ./code/api
       run: |
-        python main.py &
-        sleep 3
+          # Start de API op de achtergrond (&) zodat de pipeline verder kan
+          python main.py &
+
+          # Wacht tot poort 3000 reageert (max 10 pogingen van 1 seconde) in plaats van blind 'sleep 3'
+          for i in {1..10}; do
+            if curl -s curl -s -o /dev/null http://localhost:3000 > /dev/null; then
+              echo "Server is klaar na $i seconde(n)"
+              break
+            fi
+            sleep 1
+          done
 
     - name: Test with pytest & run coverage
       working-directory: ./code
