@@ -71,6 +71,16 @@ class BaseController:
 
                 except ValueError as error:
 
+                    if resource == Resource.ITEMS:
+                        if str(error) in {
+                            "Item line does not exist.",
+                            "Item group does not exist.",
+                            "Item type does not exist.",
+                            "Supplier does not exist.",
+                            "Item code already exists."
+                        }:
+                            return 400, {"error": str(error)}
+
                     # Duplicate ID validation
                     if str(error) == "An item with this key already exists.":
                         if resource == Resource.ORDERS:
@@ -101,6 +111,16 @@ class BaseController:
                 return 200, None
 
             except ValueError as error:
+
+                if resource == Resource.ITEMS:
+                    if str(error) in {
+                        "Item line does not exist.",
+                        "Item group does not exist.",
+                        "Item type does not exist.",
+                        "Supplier does not exist.",
+                        "Item code already exists."
+                    }:
+                        return 400, {"error": str(error)}
                 if (
                     resource == Resource.ORDERS
                     and str(error) == "Order does not exist."

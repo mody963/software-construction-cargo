@@ -1,6 +1,7 @@
-
+from providers import data_provider
 from Logic.GenericRepository import GenericRepository
 from models.item import Items as Item
+from schemas.schemas import SCHEMAS
 
 ITEMS = []
 
@@ -52,7 +53,47 @@ class Items(GenericRepository[Item]):
                 result.append(vars(x).copy())
         return result
 
+    def validate_item_relations(self, item):
+        if data_provider.fetch_item_line_pool().get_item_line(
+            item["item_line_id"]
+        ) is None:
+            raise ValueError("Item line does not exist.")
+
+        if data_provider.fetch_item_group_pool().get_item_group(
+            item["item_group_id"]
+        ) is None:
+            raise ValueError("Item group does not exist.")
+
+        if data_provider.fetch_item_type_pool().get_item_type(
+            item["item_type_id"]
+        ) is None:
+            raise ValueError("Item type does not exist.")
+
+        if data_provider.fetch_supplier_pool().get_supplier(
+            item["supplier_id"]
+        ) is None:
+            raise ValueError("Supplier does not exist.")
+
+    def validate_item_code(self, code, item_id=None):
+        for existing_item in self.get_all():
+            if existing_item.code == code and existing_item.id != item_id:
+                raise ValueError("Item code already exists.")
+
+    def filter_item_fields(self, item):
+        allowed_fields = SCHEMAS["items"]["properties"]
+
+        return {
+            key: value
+            for key, value in item.items()
+            if key in allowed_fields
+    }
+
     def add_item(self, item):
+        item = self.filter_item_fields(item)
+
+        self.validate_item_relations(item)
+        self.validate_item_code(item["code"])
+
         item["created_at"] = self.get_timestamp()
         item["updated_at"] = self.get_timestamp()
 
@@ -64,6 +105,11 @@ class Items(GenericRepository[Item]):
 
         if existing_item is None:
             return
+
+        item = self.filter_item_fields(item)
+
+        self.validate_item_relations(item)
+        self.validate_item_code(item["code"], item_id)
 
         item["id"] = item_id
         item["created_at"] = existing_item.created_at
