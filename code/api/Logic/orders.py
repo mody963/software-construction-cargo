@@ -38,8 +38,35 @@ class Orders(GenericRepository[Order]):
                 result.append(self._with_items(x))
         return result
 
+    #  je controleert noh  iet of de hoeveelheid beschikbare vooraad aanwezig is bij de add order. hiervoor ud s een nieuwe fucntie toe laten voegen. 
+    def validate_order_stock(self, items):
+        inventory_pool = data_provider.fetch_inventory_pool()
+
+        for item in items:
+            item_id = item["item_id"]
+            amount = item["amount"]
+
+            if amount <= 0:
+                raise ValueError(
+                    "Order item amount must be greater than zero."
+                )
+
+            inventory_totals = (
+                inventory_pool.get_inventory_totals_for_item(item_id)
+            )
+
+            available_stock = inventory_totals["total_available"]
+
+            if amount > available_stock:
+                raise ValueError(
+                    "Insufficient stock for order item."
+                )
+
     def add_order(self, order):
         items = order.pop("items", [])
+
+        self.validate_order_stock(items)
+        
         order["created_at"] = self.get_timestamp()
         order["updated_at"] = self.get_timestamp()
 

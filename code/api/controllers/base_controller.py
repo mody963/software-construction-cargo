@@ -1,6 +1,8 @@
 import json
 from helpers import validator
 
+from enums_.resource import Resource
+
 
 class BaseController:
     GET_FUNCTIONS = {}
@@ -48,17 +50,38 @@ class BaseController:
                 return 400, {"error": "Invalid JSON format"}
 
             resource = paths[0]
+
             if method == "POST" or len(paths) == 2:
-                is_valid, error_message = validator.validate_request_body(resource, payload)
+                is_valid, error_message = validator.validate_request_body(
+                    resource, payload
+                )
+
                 if not is_valid:
                     return 400, {"error": error_message}
 
             if method == "POST":
-                selected_function(payload)
-                return 201, None
+                try:
+                    selected_function(payload)
+                    return 201, None
 
+                except ValueError as error:
+                    if resource == Resource.ORDERS:
+
+                        if str(error) == "An item with this key already exists.":
+                            return 409, {"error": str(error)}
+
+                        if str(error) in {
+                            "Order item amount must be greater than zero.",
+                            "Insufficient stock for order item."
+                        }:
+                            return 400, {"error": str(error)}
+
+                    raise
+
+            # PUT
             selected_function(resource_id, payload)
             return 200, None
 
+        # DELETE
         selected_function(resource_id)
         return 200, None
