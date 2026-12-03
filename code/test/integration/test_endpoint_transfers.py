@@ -3,9 +3,9 @@ import requests
 from typing import Any
 
 @pytest.fixture
-def _data() -> dict[str, str]:
+def _data(test_api) -> dict[str, str]:
     return {
-        'host': 'localhost:3000',
+        'host': test_api,
         'api_path': '/api/v1/',
         'api_key': 'r2e4c6e8i0v3i5n7g9s',        # receiving_station key (voor POST/PUT op transfers)
     }
@@ -35,16 +35,16 @@ def test_get_transfer_invalid_id_integer_not_found_404(_data: dict[str, str]) ->
     assert response.status_code == 404
 
 
-def test_get_transfer_invalid_id_string_404(_data: dict[str, str]) -> None:
+def test_get_transfer_invalid_id_string_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}transfers/AAAAAAAAAAA" 
     response = requests.get(url, headers={'API_KEY': _data['api_key']})
-    assert response.status_code == 404
+    assert response.status_code == 400
 
 
-def test_get_transfer_invalid_id_string_integer_non_alphanumeric_not_found_404(_data: dict[str, str]) -> None:
+def test_get_transfer_invalid_id_string_integer_non_alphanumeric_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}transfers/ABC6d1Xyz$" 
     response = requests.get(url, headers={'API_KEY': _data['api_key']})
-    assert response.status_code == 404
+    assert response.status_code == 400
 
 
 def test_get_transfer_by_id_200(_data: dict[str, str]) -> None:

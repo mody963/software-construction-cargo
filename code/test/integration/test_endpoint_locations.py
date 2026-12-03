@@ -3,9 +3,9 @@ import requests
 from typing import Any
 
 @pytest.fixture
-def _data() -> dict[str, str]:
+def _data(test_api) -> dict[str, str]:
     return {
-        'host': 'localhost:3000',
+        'host': test_api,
         'api_path': '/api/v1/',
         'api_key': 'f4a5c6i7l8i9t0y1m2a3n4a5g6',  # facility_management key
     }
@@ -33,17 +33,17 @@ def test_get_location_invalid_id_integer_not_found_404(_data: dict[str, str]) ->
     assert response.status_code == 404
 
 
-def test_get_location_invalid_id_string_404(_data: dict[str, str]) -> None:
+def test_get_location_invalid_id_string_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}locations/abcdef"
     response = requests.get(url, headers={'API_KEY': _data['api_key']})
     # Crasht op ValueError in int() momenteel
-    assert response.status_code == 404
+    assert response.status_code == 400
 
 
-def test_get_location_invalid_id_string_integer_non_alphanumeric_not_found_404(_data: dict[str, str]) -> None:
+def test_get_location_invalid_id_string_integer_non_alphanumeric_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}locations/ABC6d1Xyz$"
     response = requests.get(url, headers={'API_KEY': _data['api_key']})
-    assert response.status_code == 404
+    assert response.status_code == 400
 
 
 def test_get_location_by_id_200(_data: dict[str, str]) -> None:
