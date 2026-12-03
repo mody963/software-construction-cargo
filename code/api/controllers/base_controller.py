@@ -72,15 +72,28 @@ class BaseController:
 
                         if str(error) in {
                             "Order item amount must be greater than zero.",
-                            "Insufficient stock for order item."
+                            "Insufficient stock for order item.",
+                            "Duplicate item in order.",
+                            "Order item does not exist.",
+                            "Order client does not exist."
                         }:
                             return 400, {"error": str(error)}
 
                     raise
 
             # PUT
-            selected_function(resource_id, payload)
-            return 200, None
+            try:
+                selected_function(resource_id, payload)
+                return 200, None
+
+            except ValueError as error:
+                if (
+                    resource == Resource.ORDERS
+                    and str(error) == "Order does not exist."
+                ):
+                    return 404, {"error": str(error)}
+
+                raise
 
         # DELETE
         selected_function(resource_id)
