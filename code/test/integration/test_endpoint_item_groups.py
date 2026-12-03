@@ -5,9 +5,9 @@ import requests
 # zorg dat je zelf de juiste api key invult voor de werkende tests
 # en mocht je een foute key willen hebben qua test let er dan op.
 @pytest.fixture
-def _data():
+def _data(test_api) -> dict[str, str]:
     return {
-        "url": "http://localhost:3000/api/v1/",
+        "url": f"http://{test_api}/api/v1/",
         "api_key": "r2e4c6e8i0v3i5n7g9s",
     }
 
@@ -59,14 +59,19 @@ def test_get_item_groups_items_have_required_fields(_data: dict[str, str]):
 
     item_groups = response.json()
 
-    if len(item_groups) > 0:
-        item_group = item_groups[0]
+    assert isinstance(item_groups, list)
+    assert len(item_groups) > 0
 
-        assert "id" in item_group
-        assert "name" in item_group
-        assert "description" in item_group
-        assert "created_at" in item_group
-        assert "updated_at" in item_group
+    required_fields = {
+        "id",
+        "name",
+        "description",
+        "created_at",
+        "updated_at"
+    }
+
+    for item_group in item_groups:
+        assert required_fields.issubset(item_group.keys())
 
 
 def test_get_item_groups_content_type_json(_data: dict[str, str]):
@@ -154,6 +159,13 @@ def test_get_item_group_not_found_404(_data: dict[str, str]):
 
 def test_get_item_group_id_text_400(_data: dict[str, str]):
     url = _data["url"] + "item_groups/abc"
+
+    response = requests.get(url, headers={"API_KEY": _data["api_key"]})
+
+    assert response.status_code == 400
+
+def test_get_item_group_id_special_characters_400(_data: dict[str, str]):
+    url = _data["url"] + "item_groups/ABC6d1Xyz$"
 
     response = requests.get(url, headers={"API_KEY": _data["api_key"]})
 
@@ -299,6 +311,7 @@ def test_put_item_group_200(_data: dict[str, str]):
     url = _data["url"] + "item_groups/2"
 
     item: dict[str, str | int | float] = {
+        "id": 2,
         "name": "Langer Houdbaar",
         "description": "Temperature/handling regime: Houdbaar",
         "created_at": "2025-08-01T15:30:26Z",
@@ -313,7 +326,13 @@ def test_put_item_group_200(_data: dict[str, str]):
 def test_put_item_group_not_found_404(_data: dict[str, str]):
     url = _data["url"] + "item_groups/999999"
 
-    item = {"code": "ITM-TEST-004", "description": "Non Existing Item"}
+    item: dict[str, str | int | float] = {
+        "id": 999999,
+        "name": "Non Existing Item Group",
+        "description": "Test description",
+        "created_at": "2025-08-01T15:30:26Z",
+        "updated_at": "2025-08-16T23:31:09Z",
+    }
 
     response = requests.put(url, json=item, headers={"API_KEY": _data["api_key"]})
 
@@ -334,6 +353,7 @@ def test_put_item_group_change_is_persisted_200(_data: dict[str, str]):
     url = _data["url"] + "item_groups/2"
 
     item: dict[str, str | int | float] = {
+        "id": 2,
         "name": "Aangepaste groep",
         "description": "Aangepaste description",
         "created_at": "2025-08-01T15:30:26Z",
@@ -347,6 +367,7 @@ def test_put_item_group_change_is_persisted_200(_data: dict[str, str]):
     get_response = requests.get(url, headers={"API_KEY": _data["api_key"]})
 
     assert get_response.status_code == 200
+    assert get_response.json()["id"] == 2
     assert get_response.json()["name"] == "Aangepaste groep"
 
 
@@ -417,9 +438,9 @@ def test_delete_item_group_wrong_api_key_401(_data: dict[str, str]):
     assert response.status_code == 401
 
 
-def test_delete_item_group_wrong_id_401(_data: dict[str, str]):
-    url = _data["url"] + "item_groups/20000"
+def test_delete_item_group_nonexistent_id_403(_data: dict[str, str]):
+    url = _data["url"] + "item_groups/999999"
 
-    response = requests.delete(url, headers={"API_KEY": "wrong_api_key"})
+    response = requests.delete(url, headers={"API_KEY": _data["api_key"]})
 
-    assert response.status_code == 401
+    assert response.status_code == 403

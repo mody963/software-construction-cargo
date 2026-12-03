@@ -80,6 +80,11 @@ class BaseController:
                             return 400, {"error": str(error)}
 
                     raise
+            if len(paths) == 2:
+                get_function = cls.GET_FUNCTIONS.get((resource, "id"))
+                if get_function is not None and get_function(resource_id) is None:
+                    return 404, None
+            
 
             # PUT
             try:

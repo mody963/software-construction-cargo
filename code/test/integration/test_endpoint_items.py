@@ -5,9 +5,9 @@ import requests
 # zorg dat je zelf de juiste api key invult voor de werkende tests
 # en mocht je een foute key willen hebben qua test let er dan op.
 @pytest.fixture
-def _data():
+def _data(test_api) -> dict[str, str]:
     return {
-        "url": "http://localhost:3000/api/v1/",
+        "url": f"http://{test_api}/api/v1/",
         "api_key": "r2e4c6e8i0v3i5n7g9s",
     }
 
@@ -75,6 +75,43 @@ def test_get_items_returns_list(_data: dict[str, str]):
 
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+
+
+def test_get_items_have_required_fields(_data: dict[str, str]):
+    url = _data["url"] + "items"
+
+    response = requests.get(url, headers={"API_KEY": _data["api_key"]})
+
+    assert response.status_code == 200
+
+    items = response.json()
+
+    assert isinstance(items, list)
+    assert len(items) > 0
+
+    required_fields = {
+        "id",
+        "code",
+        "description",
+        "barcode",
+        "model_number",
+        "commodity_code",
+        "unit_weight",
+        "item_line_id",
+        "item_group_id",
+        "item_type_id",
+        "min_purchase_qty",
+        "case_size",
+        "packaging_type",
+        "order_multiple",
+        "supplier_id",
+        "supplier_sku",
+        "created_at",
+        "updated_at",
+    }
+
+    for item in items:
+        assert required_fields.issubset(item.keys())
 
 
 def test_get_items_content_type_json(_data: dict[str, str]):
@@ -375,6 +412,7 @@ def test_post_item_201(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2001,
         "code": "ITM-TEST-001",
         "description": "Integration Test Item",
         "barcode": "1234567890123",
@@ -415,6 +453,7 @@ def test_post_item_incorrect_types_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2002,
         "code": "ITM-TEST-001",
         "description": "Integration Test Item",
         "barcode": "Tesks inplaats van numbers",
@@ -481,6 +520,7 @@ def test_post_item_string_too_long_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2003,
         "code": "A" * 10000,
         "description": "Integration Test Item",
         "barcode": "1234567890123",
@@ -534,6 +574,7 @@ def test_post_item_unknown_extra_fields_201(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2004,
         "code": "ITM-TEST-001",
         "description": "Extra Field Test",
         "barcode": "1234567890123",
@@ -591,6 +632,7 @@ def test_post_item_duplicate_code_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2005,
         "code": "ITM-TEST-001",
         "description": "Duplicate Code Test",
         "barcode": "1234567890123",
@@ -617,6 +659,7 @@ def test_post_item_nonexistent_item_line_id_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2006,
         "code": "ITM-TEST-001",
         "description": "Invalid Item Line Test",
         "barcode": "1234567890123",
@@ -643,6 +686,7 @@ def test_post_item_nonexistent_item_group_id_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2007,
         "code": "ITM-TEST-001",
         "description": "Invalid Item Group Test",
         "barcode": "1234567890123",
@@ -669,6 +713,7 @@ def test_post_item_nonexistent_item_type_id_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2008,
         "code": "ITM-TEST-001",
         "description": "Invalid Item Type Test",
         "barcode": "1234567890123",
@@ -695,6 +740,7 @@ def test_post_item_nonexistent_supplier_id_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2009,
         "code": "ITM-TEST-001",
         "description": "Invalid Supplier Test",
         "barcode": "1234567890123",
@@ -721,6 +767,7 @@ def test_post_item_negative_unit_weight_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2010,
         "code": "ITM-TEST-001",
         "description": "Negative Weight Test",
         "barcode": "1234567890123",
@@ -747,6 +794,7 @@ def test_post_item_zero_case_size_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2011,
         "code": "ITM-TEST-001",
         "description": "Zero Case Size Test",
         "barcode": "1234567890123",
@@ -773,6 +821,7 @@ def test_post_item_negative_min_purchase_qty_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2013,
         "code": "ITM-TEST-001",
         "description": "Negative Quantity Test",
         "barcode": "1234567890123",
@@ -799,6 +848,7 @@ def test_post_item_empty_code_400(_data: dict[str, str]):
     url = _data["url"] + "items"
 
     item: dict[str, str | int | float] = {
+        "id": 2012,
         "code": "",
         "description": "Empty Code Test",
         "barcode": "1234567890123",
@@ -828,6 +878,7 @@ def test_put_item_200(_data: dict[str, str]):
     url = _data["url"] + "items/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "code": "ITM-000001",
         "description": "Updated Test Item",
         "barcode": "4313291212776",
@@ -853,7 +904,24 @@ def test_put_item_200(_data: dict[str, str]):
 def test_put_item_not_found_404(_data: dict[str, str]):
     url = _data["url"] + "items/999999"
 
-    item = {"code": "ITM-TEST-004", "description": "Non Existing Item"}
+    item: dict[str, str | int | float] = {
+        "id": 999999,
+        "code": "ITM-TEST-004",
+        "description": "Non Existing Item",
+        "barcode": "1234567890123",
+        "model_number": "TEST-004",
+        "commodity_code": 1234567,
+        "unit_weight": 0.5,
+        "item_line_id": 5,
+        "item_group_id": 3,
+        "item_type_id": 2,
+        "min_purchase_qty": 10,
+        "case_size": 5,
+        "packaging_type": "Case",
+        "order_multiple": 1,
+        "supplier_id": 17,
+        "supplier_sku": "TEST-SKU-004",
+    }
 
     response = requests.put(url, json=item, headers={"API_KEY": _data["api_key"]})
 
@@ -904,6 +972,7 @@ def test_put_item_incorrect_types_400(_data: dict[str, str]):
     url = _data["url"] + "items/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "code": "ITM-000001",
         "description": "Incorrect Types Test",
         "barcode": "Test in plaats van nummer",
@@ -963,6 +1032,7 @@ def test_put_item_change_is_persisted_200(_data: dict[str, str]):
     url = _data["url"] + "items/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "code": "ITM-000001",
         "description": "Updated Description",
         "barcode": "4313291212776",
@@ -994,6 +1064,7 @@ def test_put_item_change_is_persisted_200(_data: dict[str, str]):
     )
 
     assert get_response.status_code == 200
+    assert get_response.json()["id"] == 1
     assert get_response.json()["description"] == "Updated Description"
 
 
@@ -1001,6 +1072,7 @@ def test_put_item_nonexistent_item_line_id_400(_data: dict[str, str]):
     url = _data["url"] + "items/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "code": "ITM-000001",
         "description": "Invalid Item Line Test",
         "barcode": "4313291212776",
@@ -1031,6 +1103,7 @@ def test_put_item_nonexistent_item_group_id_400(_data: dict[str, str]):
     url = _data["url"] + "items/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "code": "ITM-000001",
         "description": "Invalid Item Group Test",
         "barcode": "4313291212776",
@@ -1061,6 +1134,7 @@ def test_put_item_nonexistent_item_type_id_400(_data: dict[str, str]):
     url = _data["url"] + "items/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "code": "ITM-000001",
         "description": "Invalid Item Type Test",
         "barcode": "4313291212776",

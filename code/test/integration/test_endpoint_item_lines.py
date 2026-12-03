@@ -5,9 +5,9 @@ import requests
 # zorg dat je zelf de juiste api key invult voor de werkende tests
 # en mocht je een foute key willen hebben qua test let er dan op.
 @pytest.fixture
-def _data():
+def _data(test_api) -> dict[str, str]:
     return {
-        "url": "http://localhost:3000/api/v1/",
+        "url": f"http://{test_api}/api/v1/",
         "api_key": "r2e4c6e8i0v3i5n7g9s",
     }
 
@@ -26,6 +26,15 @@ def test_get_item_lines_200(_data: dict[str, str]):
     assert status_code == 200
 
 
+def test_get_item_lines_returns_list(_data: dict[str, str]):
+    url = _data["url"] + "item_lines"
+
+    response = requests.get(url, headers={"API_KEY": _data["api_key"]})
+
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
 def test_get_item_lines_wrong_api_key_401(_data: dict[str, str]):
     url = _data["url"] + "item_lines"
 
@@ -42,26 +51,21 @@ def test_get_item_lines_no_api_key_401(_data: dict[str, str]):
     assert response.status_code == 401
 
 
-def test_get_item_lines_returns_list(_data: dict[str, str]):
-    url = _data["url"] + "item_lines"
-
-    response = requests.get(url, headers={"API_KEY": _data["api_key"]})
-
-    assert isinstance(response.json(), list)
-
-
 def test_get_item_lines_items_have_required_fields(_data: dict[str, str]):
     url = _data["url"] + "item_lines"
 
     response = requests.get(url, headers={"API_KEY": _data["api_key"]})
 
+    assert response.status_code == 200
     item_lines = response.json()
 
+    assert isinstance(item_lines, list)
     assert len(item_lines) > 0
 
     required_fields = {"id", "name", "description", "created_at", "updated_at"}
 
-    assert required_fields.issubset(item_lines[0].keys())
+    for item_line in item_lines:
+        assert required_fields.issubset(item_line.keys())
 
 
 def test_get_item_lines_content_type_json(_data: dict[str, str]):
@@ -359,6 +363,7 @@ def test_put_item_line_200(_data: dict[str, str]):
     url = _data["url"] + "item_lines/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "name": "Updated Aardappelen, groente en fruit",
         "description": "Jumbo assortment line: Aardappelen, groente en fruit",
         "created_at": "2025-08-01T15:30:26Z",
@@ -373,7 +378,13 @@ def test_put_item_line_200(_data: dict[str, str]):
 def test_put_item_line_not_found_404(_data: dict[str, str]):
     url = _data["url"] + "item_lines/999999"
 
-    item = {"code": "ITM-TEST-004", "description": "Non Existing Item"}
+    item: dict[str, str | int | float] = {
+        "id": 999999,
+        "name": "Non Existing Item Line",
+        "description": "Test description",
+        "created_at": "2025-08-01T15:30:26Z",
+        "updated_at": "2025-08-23T22:38:58Z",
+    }
 
     response = requests.put(url, json=item, headers={"API_KEY": _data["api_key"]})
 
@@ -412,6 +423,7 @@ def test_put_item_line_incorrect_types_400(_data: dict[str, str]):
     url = _data["url"] + "item_lines/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "name": 123,
         "description": True,
         "created_at": "2025-08-01T15:30:26Z",
@@ -449,6 +461,7 @@ def test_put_item_line_name_empty_400(_data: dict[str, str]):
     url = _data["url"] + "item_lines/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "name": "",
         "description": "Test description",
         "created_at": "2025-08-01T15:30:26Z",
@@ -464,6 +477,7 @@ def test_put_item_line_change_is_persisted_200(_data: dict[str, str]):
     url = _data["url"] + "item_lines/1"
 
     item: dict[str, str | int | float] = {
+        "id": 1,
         "name": "Updated Test Item Line",
         "description": "Updated description",
         "created_at": "2025-08-01T15:30:26Z",
@@ -477,6 +491,7 @@ def test_put_item_line_change_is_persisted_200(_data: dict[str, str]):
     get_response = requests.get(url, headers={"API_KEY": _data["api_key"]})
 
     assert get_response.status_code == 200
+    assert get_response.json()["id"] == 1
     assert get_response.json()["name"] == "Updated Test Item Line"
 
 
