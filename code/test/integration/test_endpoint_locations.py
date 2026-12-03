@@ -149,7 +149,9 @@ def test_delete_location_200(_data: dict[str, str]) -> None:
     create_url: str = f"http://{_data['host']}{_data['api_path']}locations"
     json_body: dict[str, Any] = {
         "id": 888003,
-        "name": "Te Verwijderen LOC"
+        "warehouse_id": 1,
+        "code": "LOC-DEL-01",
+        "name": "Te Verwijderen LOC",
     }
     post_response = requests.post(create_url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert post_response.status_code == 201
