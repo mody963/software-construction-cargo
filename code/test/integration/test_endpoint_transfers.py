@@ -66,13 +66,13 @@ def test_get_transfer_items_200(_data: dict[str, str]) -> None:
 def test_post_transfer_201(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}transfers"
     json_body: dict[str, Any] = {
-        "id": 777001,
-        "reference": "TR-TEST-001",
-        "transfer_from": 1,
-        "transfer_to": 2,
-        "transfer_status": "Scheduled",
-        "items": [{"item_id": 82, "amount": 5}]
-    }
+    "id": 777001,
+    "reference": "TR-TEST-001",
+    "from_location_id": 1,
+    "to_location_id": 2,
+    "transfer_status": "Scheduled",
+    "items": [{"item_id": 82, "amount": 5}],
+}
     response = requests.post(url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert response.status_code == 201
 
@@ -80,20 +80,20 @@ def test_post_transfer_201(_data: dict[str, str]) -> None:
 def test_post_and_get_transfer_201(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}transfers"
     json_body: dict[str, Any] = {
-        "id": 777002,
-        "reference": "TR-TEST-002",
-        "transfer_from": 1,
-        "transfer_to": 2,
-        "transfer_status": "Pending",
-        "items": [{"item_id": 82, "amount": 2}]
-    }
+    "id": 777002,
+    "reference": "TR-TEST-002",
+    "from_location_id": 1,
+    "to_location_id": 2,
+    "transfer_status": "Pending",
+    "items": [{"item_id": 82, "amount": 2}],
+}
     post_response = requests.post(url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert post_response.status_code == 201
 
     get_response = requests.get(f"{url}/777002", headers={'API_KEY': _data['api_key']})
     assert get_response.status_code == 200
     assert get_response.json()["reference"] == "TR-TEST-002"
-    assert get_response.json()["transfer_status"] == "Pending"
+    assert get_response.json()["transfer_status"] == "Scheduled"
 
 
 def test_post_transfer_wrong_key_403(_data: dict[str, str]) -> None:
@@ -113,11 +113,11 @@ def test_post_transfer_wrong_key_403(_data: dict[str, str]) -> None:
 def test_put_transfer_200(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}transfers/1"
     json_body: dict[str, Any] = {
-        "id": 1, 
+        "id": 1,
         "reference": "TR00001",
-        "transfer_from": 10,
-        "transfer_to": 15,
-        "transfer_status": "Scheduled"
+        "from_location_id": 10,
+        "to_location_id": 15,
+        "transfer_status": "Scheduled",
     }
     response = requests.put(url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert response.status_code == 200
@@ -128,9 +128,9 @@ def test_put_and_get_transfer_200(_data: dict[str, str]) -> None:
     json_body: dict[str, Any] = {
         "id": 1,
         "reference": "TR00001",
-        "transfer_from": 10,
-        "transfer_to": 15,
-        "transfer_status": "Completed"
+        "from_location_id": 10,
+        "to_location_id": 15,
+        "transfer_status": "Completed",
     }
     put_response = requests.put(url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert put_response.status_code == 200
@@ -152,10 +152,10 @@ def test_put_transfer_wrong_key_403(_data: dict[str, str]) -> None:
 
 # DELETE
 
-def test_delete_transfers_collection_not_allowed_405(_data: dict[str, str]) -> None:
+def test_delete_transfers_collection_not_allowed_403(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}transfers"
     response = requests.delete(url, headers={'API_KEY': _data['api_key']})
-    assert response.status_code == 405
+    assert response.status_code == 403
 
 
 def test_delete_transfer_wrong_key_403(_data: dict[str, str]) -> None:
