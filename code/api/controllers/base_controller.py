@@ -1,6 +1,7 @@
 import json
 
 from helpers import validator
+from enums_.resource import Resource
 
 
 class BaseController:
@@ -8,6 +9,8 @@ class BaseController:
     POST_FUNCTIONS = {}
     PUT_FUNCTIONS = {}
     DELETE_FUNCTIONS = {}
+    NOT_FOUND_RESOURCES = {Resource.CLIENTS, Resource.ORDERS, Resource.SHIPMENTS} # de rest alleen nog un resources toevoegen. maar dit is om de issues appart te houden 
+    # voor nu dus issue 26, 27, 32, 33, 35, 36 gedaan zodat we die appart houden bij de issues fixen en er niet nog meer bij komen te staan. 
 
     @classmethod
     def dispatch_request(cls, request_handler, method: str, paths: list[str]):
@@ -34,6 +37,8 @@ class BaseController:
             try:
                 resource_id = int(paths[1])
             except ValueError:
+                if method == "GET" and paths[0] in cls.NOT_FOUND_RESOURCES:
+                    return 404, {"error": "Resource not found"}
                 return 400, {"error": "ID must be an integer"}
 
         if method == "GET":
