@@ -36,6 +36,11 @@ class BaseController:
         if len(paths) > 1:
             try:
                 resource_id = int(paths[1])
+
+                # FIX: Validate resource ID
+                if resource_id < 0:
+                    return 400, {"error": "ID must be greater than zero"}
+
             except ValueError:
                 return 400, {"error": "ID must be an integer"}
 
