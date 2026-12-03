@@ -4,12 +4,13 @@ from typing import Any
 
 # Zorg dat je zelf de juiste api key invult voor de werkende tests
 @pytest.fixture
-def _data() -> dict[str, str]:
+def _data(test_api) -> dict[str, str]:
     return {
-        'host': 'localhost:3000',
+        'host': test_api,
         'api_path': '/api/v1/',
         'api_key': 'f4a5c6i7l8i9t0y1m2a3n4a5g6',  # facility_management key (volledige CRUD op warehouses)
     }
+
 
 # facility_management heeft alle rechten op warehouses, receiving_station heeft geen POST/PUT/DELETE.
 NO_ACCESS_API_KEY = 'r2e4c6e8i0v3i5n7g9s'
@@ -38,20 +39,20 @@ def test_get_warehouse_invalid_id_integer_not_found_404(_data: dict[str, str]) -
     assert response.status_code == 404
 
 
-def test_get_warehouse_invalid_id_string_404(_data: dict[str, str]) -> None:
+def test_get_warehouse_invalid_id_string_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}warehouses/abcdef"
     response = requests.get(url, headers={'API_KEY': _data['api_key']})
     
     # Momenteel geeft dit een 500 omdat de backend crasht op int(paths[1]) met een ValueError.
-    assert response.status_code == 404
+    assert response.status_code == 400
 
 
-def test_get_warehouse_invalid_id_string_integer_non_alphanumeric_not_found_404(_data: dict[str, str]) -> None:
+def test_get_warehouse_invalid_id_string_integer_non_alphanumeric_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}warehouses/ABC6d1Xyz$"
     response = requests.get(url, headers={'API_KEY': _data['api_key']})
     
     # Zelfde bug als bij test_get_warehouse_invalid_id_string_404 (crasht op ValueError).
-    assert response.status_code == 404
+    assert response.status_code == 400
 
 
 def test_get_warehouse_by_id_200(_data: dict[str, str]) -> None:
@@ -152,15 +153,18 @@ def test_put_warehouse_200(_data: dict[str, str]) -> None:
 def test_put_and_get_warehouse_200(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}warehouses/1"
     json_body: dict[str, Any] = {
-        "id": 1,
-        "code": "VGH-AMB",
-        "name": "Jumbo DC Veghel Ambient",
-        "address": "Aangepaste Straat 123",
-        "city": "Veghel",
-        "zip_code": "5462 GH",
-        "province": "Noord-Brabant",
-        "country": "Netherlands"
-    }
+    "id": 1,
+    "code": "VGH-AMB",
+    "name": "Jumbo DC Veghel Ambient",
+    "address": "Aangepaste Straat 123",
+    "city": "Veghel",
+    "zip_code": "5462 GH",
+    "province": "Noord-Brabant",
+    "country": "Netherlands",
+    "contact_name": "Test Put",
+    "contact_phone": "020-1112223",
+    "contact_email": "put.test@example.com",
+}
     put_response = requests.put(url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert put_response.status_code == 200
 
@@ -192,10 +196,18 @@ def test_delete_warehouses_collection_not_allowed_405(_data: dict[str, str]) -> 
 def test_delete_warehouse_200(_data: dict[str, str]) -> None:
     create_url: str = f"http://{_data['host']}{_data['api_path']}warehouses"
     json_body: dict[str, Any] = {
-        "id": 999003,
-        "code": "WH-DEL-01",
-        "name": "Te Verwijderen WH"
-    }
+    "id": 999003,
+    "code": "WH-DEL-01",
+    "name": "Te Verwijderen WH",
+    "address": "Teststraat 3",
+    "zip_code": "3011AD",
+    "city": "Rotterdam",
+    "province": "Zuid-Holland",
+    "country": "Netherlands",
+    "contact_name": "Test Persoon 3",
+    "contact_phone": "010-0000003",
+    "contact_email": "test.wh3@example.com",
+}
     post_response = requests.post(create_url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert post_response.status_code == 201
 
@@ -209,7 +221,15 @@ def test_delete_and_get_warehouse_404(_data: dict[str, str]) -> None:
     json_body: dict[str, Any] = {
         "id": 999004,
         "code": "WH-DEL-02",
-        "name": "Te Verwijderen en Opvragen WH"
+        "name": "Te Verwijderen en Opvragen WH",
+        "address": "Teststraat 4",
+        "zip_code": "3011AE",
+        "city": "Rotterdam",
+        "province": "Zuid-Holland",
+        "country": "Netherlands",
+        "contact_name": "Test Persoon 4",
+        "contact_phone": "010-0000004",
+        "contact_email": "test.wh4@example.com",
     }
     post_response = requests.post(create_url, headers={'API_KEY': _data['api_key']}, json=json_body)
     assert post_response.status_code == 201
