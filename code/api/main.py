@@ -20,6 +20,8 @@ from controllers import (
     ShipmentsController
 )
 
+import traceback
+
 CONTROLLERS = {
     "warehouses": WarehousesController,
     "locations": LocationsController,
@@ -88,6 +90,7 @@ class ApiRequestHandler(http.server.BaseHTTPRequestHandler):
             status_code, body = self.dispatch_request(method, paths, user)
             self.send_json(status_code, body)
         except Exception:
+            traceback.print_exc() # hierdoor kan je de daadwerkelijke error informatie zien ip alleen de 500
             self.send_json(500)
 
     def do_GET(self):

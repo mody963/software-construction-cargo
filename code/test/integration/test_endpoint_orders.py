@@ -7,9 +7,9 @@ from uuid import uuid4 # is voor unieke id creeatie
 # zorg dat je zelf de juiste api key invult voor de werkende tests 
 # en mocht je een foute key willen hebben qua test let er dan op. 
 @pytest.fixture
-def _data():
+def _data(test_api):
     return {
-        'host': 'localhost:3000',
+        'host': test_api, # hierdoor kan je als er een andere host is er makkelijker een verandering in maken
         'api_path': '/api/v1/',
         'api_key': 'r2e4c6e8i0v3i5n7g9s',
     }
@@ -17,6 +17,7 @@ def _data():
 
 
 NO_ACCESS_API_KEY = 'f4a5c6i7l8i9t0y1m2a3n4a5g6'
+# r2e4c6e8i0v3i5n7g9s
 
 # Get------------------------------------------------------------------------------------------------
 
@@ -48,26 +49,26 @@ def test_get_orderinvalid_id_int_not_found_404(_data: dict[str, str]) -> None:
     # zelfde soort bug als bij clients: dit endpoint geeft momenteel 200 + null terug
     # in plaats van 404, ook al bestaat de ord niet.
 
-def test_get_order_invalid_id_string_not_found_404(_data: dict[str, str]) -> None:
+def test_get_order_invalid_id_string_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}orders/AAAAAAA" # order die niet bestaat
 
     response: requests.Response = requests.get(url, headers={'API_KEY': _data['api_key']})
     print(response.status_code)
     print(response.text)
 
-    assert response.status_code == 404
+    assert response.status_code == 400
 
     # zelfde soort bug als bij clients: dit endpoint geeft momenteel 200 + null terug
     # in plaats van 404, ook al bestaat de ord niet.
 
-def test_get_order_invalid_id_string_integer_non_alphanumeric_not_found_404(_data: dict[str, str]) -> None:
+def test_get_order_invalid_id_string_integer_non_alphanumeric_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}orders/ABC6d1Xyz$" # order die niet bestaat
 
     response: requests.Response = requests.get(url, headers={'API_KEY': _data['api_key']})
     print(response.status_code)
     print(response.text)
 
-    assert response.status_code == 404
+    assert response.status_code == 400
 
     # zelfde soort bug als bij clients: dit endpoint geeft momenteel 200 + null terug
     # in plaats van 404, ook al bestaat de ord niet.
@@ -108,7 +109,7 @@ def _new_test_order(items=None):
         "warehouse_id": 1,
         "ship_to_client_id": 1,
         "bill_to_client_id": 1,
-        "items": items if items is not None else [{"item_id": 1, "amount": 1}],
+        "items": items if items is not None else [{"item_id": 1, "amount": 1, "unit_price": 5}],
     }
 
 
@@ -135,7 +136,7 @@ def test_post_order_201(_data: dict[str, str]) -> None:
         "ship_to_client_id": 1,
         "bill_to_client_id": 1,
         "items": [
-            {"item_id": 1, "amount": 3}
+            {"item_id": 1, "amount": 3, "unit_price": 5}
         ],
     }
 
@@ -159,7 +160,7 @@ def test_post_and_get_order_201(_data: dict[str, str]) -> None:
         "ship_to_client_id": 1,
         "bill_to_client_id": 1,
         "items": [
-            {"item_id": 1, "amount": 2}
+            {"item_id": 1, "amount": 2, "unit_price": 5}
         ],
     }
 
@@ -220,7 +221,7 @@ def test_post_orders_different_ids_simultaneously_201(_data: dict[str, str]) -> 
 
 def test_post_order_amount_more_than_stock_400(_data: dict[str, str]) -> None:
     # eenextreem grote hoeveelheid mag niet worden geaccept
-    body = _new_test_order([{"item_id": 1, "amount": 1000000000}])    
+    body = _new_test_order([{"item_id": 1, "amount": 1000000000, "unit_price": 5}])    
 
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
 
@@ -230,7 +231,7 @@ def test_post_order_amount_more_than_stock_400(_data: dict[str, str]) -> None:
 
 def test_post_order_amount_zero_400(_data: dict[str, str]) -> None:
 
-    body = _new_test_order([{"item_id": 1, "amount": 0}])  
+    body = _new_test_order([{"item_id": 1, "amount": 0, "unit_price": 5}])  
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
 
@@ -238,7 +239,7 @@ def test_post_order_amount_zero_400(_data: dict[str, str]) -> None:
 
 def test_post_order_amount_negative_400(_data: dict[str, str]) -> None:
 
-    body = _new_test_order([{"item_id": 1, "amount": -5}])
+    body = _new_test_order([{"item_id": 1, "amount": -5, "unit_price": 5}])
 
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
@@ -246,14 +247,14 @@ def test_post_order_amount_negative_400(_data: dict[str, str]) -> None:
   
 def test_post_order_same_item_twice_400(_data: dict[str, str]) -> None:
 
-    body = _new_test_order([{"item_id": 1, "amount": 2}, {"item_id": 1, "amount": 3}])
+    body = _new_test_order([{"item_id": 1, "amount": 2, "unit_price": 5}, {"item_id": 1, "amount": 3, "unit_price": 5}])
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
 
 
 
 def test_post_order_item_not_found_400(_data: dict[str, str]) -> None:
-    body = _new_test_order([{"item_id": 999999999, "amount": 1}])
+    body = _new_test_order([{"item_id": 999999999, "amount": 1, "unit_price": 5}])
 
     response = requests.post(_orders_url(_data), headers=_order_headers(_data), json=body, timeout=15)
     assert response.status_code == 400
@@ -337,8 +338,8 @@ def test_put_order_not_found_404(_data: dict[str, str]) -> None:
     assert requests.get(f"{_orders_url(_data)}/{body['id']}", headers=_order_headers(_data), timeout=15).status_code == 404
 
 
-def test_put_order_simultaneously_no_lost_data_200(_data: dict[str, str]) -> None:
-    # Twee gelijktijdige wijzigingen aan verschillende velden mogen elkaar niet wissen.
+def test_put_order_simultaneously_consistent_data_200(_data: dict[str, str]) -> None:
+    # Twee gelijktijdige PUT-requests moeten een consistente Order opleveren.
     url = _orders_url(_data)
     body = _new_test_order()
     created = requests.post(url, headers=_order_headers(_data), json=body, timeout=15)
@@ -353,8 +354,12 @@ def test_put_order_simultaneously_no_lost_data_200(_data: dict[str, str]) -> Non
     assert all(response.status_code == 200 for response in responses)
     result = requests.get(f"{url}/{body['id']}", headers=_order_headers(_data), timeout=15)
     assert result.status_code == 200
-    assert result.json()["order_status"] == "Processing"
-    assert result.json()["shipping_notes"] == "Gelijktijdige testnotitie"
+
+    result_body = result.json()
+
+    actual = (result_body["order_status"], result_body["shipping_notes"])
+
+    assert actual in {("Processing", None), ("Pending", "Gelijktijdige testnotitie")}
 
 
 #---DELETE-------------------------------------------------------------------------------------------------

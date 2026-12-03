@@ -38,22 +38,79 @@ class Orders(GenericRepository[Order]):
                 result.append(self._with_items(x))
         return result
 
+    def validate_order_items(self, items):
+        item_pool = data_provider.fetch_item_pool()
+        seen_items = set()
+
+        for item in items:
+            item_id = item["item_id"]
+
+            if item_id in seen_items:
+                raise ValueError("Duplicate item in order.")
+
+            if item_pool.get_item(item_id) is None:
+                raise ValueError("Order item does not exist.")
+
+            seen_items.add(item_id)
+
+    def validate_order_clients(self, order):
+        client_pool = data_provider.fetch_client_pool()
+
+        for field in (
+            "client_id",
+            "ship_to_client_id",
+            "bill_to_client_id"
+        ):
+            if client_pool.get_client(order[field]) is None:
+                raise ValueError("Order client does not exist.")
+
+    #  je controleert noh  iet of de hoeveelheid beschikbare vooraad aanwezig is bij de add order. hiervoor ud s een nieuwe fucntie toe laten voegen. 
+    def validate_order_stock(self, items):
+        inventory_pool = data_provider.fetch_inventory_pool()
+
+        for item in items:
+            item_id = item["item_id"]
+            amount = item["amount"]
+
+            if amount <= 0:
+                raise ValueError(
+                    "Order item amount must be greater than zero."
+                )
+
+            inventory_totals = (
+                inventory_pool.get_inventory_totals_for_item(item_id)
+            )
+
+            available_stock = inventory_totals["total_available"]
+
+            if amount > available_stock:
+                raise ValueError(
+                    "Insufficient stock for order item."
+                )
+
     def add_order(self, order):
         items = order.pop("items", [])
+
+        self.validate_order_clients(order)
+        self.validate_order_items(items)
+        self.validate_order_stock(items)
+
         order["created_at"] = self.get_timestamp()
         order["updated_at"] = self.get_timestamp()
 
         new_order = Order(**order)
         self.insert(new_order)
 
-        data_provider.fetch_order_item_pool().set_items_for_order(order["id"], items)
+        data_provider.fetch_order_item_pool().set_items_for_order(
+            order["id"], items
+        )
 
     def update_order(self, order_id, order):
         items = order.pop("items", None)
         existing_order = self.get_by_id(order_id)
 
-        if existing_order is None:
-            return
+        if existing_order is None: 
+            raise ValueError("Order does not exist.")
 
         order["id"] = order_id
         order["created_at"] = existing_order.created_at
@@ -65,12 +122,8 @@ class Orders(GenericRepository[Order]):
         if items is not None:
             self.update_items_in_order(order_id, items)
 
-    def update_items_in_order(self, order_id, items):
-        """Replace the items of an order and keep `quantity_allocated` in sync.
 
-        For each item, the change in ordered amount (new - old) is applied to the
-        inventory row with the most on-hand stock for that item, clamped at 0 so
-        `quantity_allocated` never goes negative."""
+    def update_items_in_order(self, order_id, items):
         current = self.get_items_in_order(order_id)
         current_by_item = {x["item_id"]: x["amount"] for x in current}
         new_by_item = {x["item_id"]: x["amount"] for x in items}

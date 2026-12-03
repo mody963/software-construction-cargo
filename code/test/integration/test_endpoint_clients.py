@@ -3,10 +3,11 @@ import requests
 from typing import Any  # omdat ik nog een oude versie heb werkt de any niet maar dat is nodig voor de typehinting
 # zorg dat je zelf de juiste api key invult voor de werkende tests 
 # en mocht je een foute key willen hebben qua test let er dan op. 
+
 @pytest.fixture
-def _data():
+def _data(test_api):
     return {
-        'host': 'localhost:3000', # hierdoor kan je als er een andere host is er makkelijker een verandering in maken
+        'host': test_api, # hierdoor kan je als er een andere host is er makkelijker een verandering in maken
         'api_path': '/api/v1/',
         'api_key': 'f4a5c6i7l8i9t0y1m2a3n4a5g6',
     }
@@ -60,7 +61,7 @@ def test_get_client_invalid_id_integer_not_found_404(_data: dict[str, str]) -> N
     # deze geeft momenteel geen 404 mee maar alsnog een 200 maar dan samen met null zelfs al werkt de endpoint zelf niet omdat het niet bestaand is.
     # het zoekt dus nogsteeds naar de client maar geeft gewoon geen juiste waardes terug mee. 
 
-def test_get_client_invalid_id_string_404(_data: dict[str, str]) -> None:
+def test_get_client_invalid_id_string_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}clients/abcdef" # Ik vraag een client op die niet bestaat.
 
     response: requests.Response = requests.get(
@@ -70,12 +71,11 @@ def test_get_client_invalid_id_string_404(_data: dict[str, str]) -> None:
     print(response.status_code)
     print(response.text)
 
-    assert response.status_code == 404
+    assert response.status_code == 400
 
-    # deze geeft momenteel geen 404 maar een 500 dit is omdat het namelijkbij de do get niet door de try heen komt 
-    # omdat het daarna bij client get met id de melding heeft dat het geen id op int kan vinden en dus meteen een 500 returned uit het exept blok
+    # deze moet nu dus een 400 mee geven omdat de invul waarde gewoon niet goed is. 
 
-def test_get_client_invalid_id_string_integer_non_alphanumeric_not_found_404(_data: dict[str, str]) -> None:
+def test_get_client_invalid_id_string_integer_non_alphanumeric_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}clients/ABC6d1Xyz$" # Ik vraag een client op die niet bestaat.
 
     response: requests.Response = requests.get(
@@ -85,10 +85,8 @@ def test_get_client_invalid_id_string_integer_non_alphanumeric_not_found_404(_da
     print(response.status_code)
     print(response.text)
 
-    assert response.status_code == 404
-
-    # zelfde als bij test_get_client_invalid_id_string_404
-
+    assert response.status_code == 400
+#door de eerdere implementatie werken deze ook weer 
 
 def test_delete_clients_collection_not_allowed_405(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}clients"
@@ -139,7 +137,16 @@ def test_post_client_201(_data: dict[str, str]) -> None:
 
     response: requests.Response = requests.post(url, headers={'API_KEY': _data['api_key']}, json=json_body)
 
-    assert response.status_code == 201
+    try:
+        assert response.status_code == 201
+    finally:
+        if response.status_code == 201:
+            delete_response = requests.delete(
+                f"{url}/{json_body['id']}",
+                headers={'API_KEY': _data['api_key']}
+            )
+
+            assert delete_response.status_code == 200
 
 
 def test_post_and_get_client_201(_data: dict[str, str]) -> None:
@@ -158,13 +165,26 @@ def test_post_and_get_client_201(_data: dict[str, str]) -> None:
     }
 
     post_response: requests.Response = requests.post(url, headers={'API_KEY': _data['api_key']}, json=json_body)
-    assert post_response.status_code == 201
+    try:
+        assert post_response.status_code == 201
 
-    # de POST endpoint geeft zelf geen body terug dus check via een losse GET of de client goed is aangemaakt
-    get_response: requests.Response = requests.get(f"{url}/999002", headers={'API_KEY': _data['api_key']})
-    assert get_response.status_code == 200
-    assert get_response.json()["name"] == "Test Klant Post-Get BV"
-    assert get_response.json()["city"] == "Rotterdam"
+        get_response: requests.Response = requests.get(
+            f"{url}/{json_body['id']}",
+            headers={'API_KEY': _data['api_key']}
+        )
+
+        assert get_response.status_code == 200
+        assert get_response.json()["name"] == "Test Klant Post-Get BV"
+        assert get_response.json()["city"] == "Rotterdam"
+
+    finally:
+        if post_response.status_code == 201:
+            delete_response = requests.delete(
+                f"{url}/{json_body['id']}",
+                headers={'API_KEY': _data['api_key']}
+            )
+
+            assert delete_response.status_code == 200
 
 
 def test_post_client_wrong_key_403(_data: dict[str, str]) -> None:
@@ -304,4 +324,3 @@ def test_delete_client_wrong_key_403(_data: dict[str, str]) -> None:
     response: requests.Response = requests.delete(url, headers={'API_KEY': NO_ACCESS_API_KEY})
 
     assert response.status_code == 403
-

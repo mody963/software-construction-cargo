@@ -5,16 +5,17 @@ from typing import Any
 # zorg dat je zelf de juiste api key invult voor de werkende tests 
 # en mocht je een foute key willen hebben qua test let er dan op. 
 @pytest.fixture
-def _data():
+def _data(test_api):
     return {
-        'host': 'localhost:3000',
+        'host': test_api, # hierdoor kan je als er een andere host is er makkelijker een verandering in maken
         'api_path': '/api/v1/',
-        'api_key': 'r2e4c6e8i0v3i5n7g9s', 
+        'api_key': 'r2e4c6e8i0v3i5n7g9s',
     }
 
 
 # dzelfde als bij clients om de no permesion ding te testen. 
 NO_ACCESS_API_KEY = 'f4a5c6i7l8i9t0y1m2a3n4a5g6'
+# r2e4c6e8i0v3i5n7g9s
 
 
 #------------------------------------------------------GET------
@@ -47,25 +48,25 @@ def test_get_shipment_invalid_int_not_found_404(_data: dict[str, str]) -> None:
     # zelfde soort bug als bij clients: dit endpoint geeft momenteel 200 + null terug
     # in plaats van 404, ook al bestaat de shipment niet.
 
-def test_get_shipment_invalid_id_string_not_found_404(_data: dict[str, str]) -> None:
+def test_get_shipment_invalid_id_string_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}shipments/AAAAAAAAAAA" # shipment die niet bestaat
 
     response: requests.Response = requests.get(url, headers={'API_KEY': _data['api_key']})
     print(response.status_code)
     print(response.text)
 
-    assert response.status_code == 404
+    assert response.status_code == 400
 
     # zelfde soort bug als bij clients
 
-def test_get_shipment_invalid_id_string_integer_non_alphanumeric_not_found_404(_data: dict[str, str]) -> None:
+def test_get_shipment_invalid_id_string_integer_non_alphanumeric_not_found_400(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}shipments/ABC6d1Xyz$" # shipment die niet bestaat
 
     response: requests.Response = requests.get(url, headers={'API_KEY': _data['api_key']})
     print(response.status_code)
     print(response.text)
 
-    assert response.status_code == 404
+    assert response.status_code == 400
 
     # zelfde soort bug als bij clients
 
