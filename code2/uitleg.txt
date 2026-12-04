@@ -154,3 +154,119 @@ run:         python -m uvicorn api.main:app --reload
 
 
 
+DEEL 5
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Ik heb voor versie 2 ook Docker en Docker Compose geconfigureerd. Hiermee kunnen we allemaal in dezelfde omgeving werken en voorkomen we zoveel mogelijk verschillen 
+tussen onze computers.
+
+stap 1:
+Zorg ervoor dat je Docker Desktop hebt geïnstalleerd en dat deze ook daadwerkelijk draait.
+
+stap 2:
+Omdat we gebruik maken van een SSH-tunnel naar de PostgreSQL-server moeten we host networking aanzetten binnen Docker Desktop.
+
+Ga naar:
+Settings -> Resources -> Network -> Enable host networking
+Klik daarna op Apply & Restart
+Dit hoef je maar 1x te doen
+
+stap 3:
+Zorg ervoor dat je SSH-tunnel actief is in terminal 2
+Zorg er ook voor dat je uvicorn niet nog los hebt draaien, anders gebruiken beide applicaties poort 8000.
+
+Ga in terminal 1 naar code2 en run:      docker compose up --build -d
+Hiermee wordt de Docker-image gebouwd en wordt onze FastAPI-applicatie gestart.
+
+stap 4:
+Controleer of de container draait run:        docker compose ps
+
+stap 5:
+Controleer of alles werkt door deze links te openen:
+http://localhost:8000/
+http://localhost:8000/docs
+http://localhost:8000/api/v2/health/
+http://localhost:8000/api/v2/health/db
+Bij die laatste hoort database: connected terug te komen.
+
+
+
+stap 6:
+Mocht je de logs willen bekijken dan kan dit met:      docker compose logs -f api
+Met CTRL + C stop je alleen het bekijken van de logs, de container blijft gewoon draaien.
+Als je klaar bent met werken kun je Docker stoppen met:          docker compose down
+Je verwijdert hiermee niet de gegevens uit de PostgreSQL-database op de VM-server.
+
+
+DEEL 6
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Voor versie 2 maken we gebruik van Alembic. Dit is iets waarmee we wijzigingen aan de structuur van onze database kunnen beheren.
+Stel je maakt een nieuw model aan of je voegt een kolom, tabel of relatie toe, dan kunnen we deze wijzigingen met Alembic doorvoeren in PostgreSQL \
+zonder dat we dit allemaal handmatig met SQL hoeven te doen.
+Ik heb Alembic al geconfigureerd dus jullie hoeven zelf GEEN alembic init meer te doen.
+
+stap 1:
+Zorg ervoor dat Docker draait en dat je SSH-tunnel actief is.
+
+stap 2:
+Controleer of Alembic verbinding kan maken met de database run:     docker compose exec api alembic current
+Als dit goed gaat hoort er iets te staan van:
+INFO [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO [alembic.runtime.migration] Will assume transactional DDL.
+
+
+HANDIGE COMMANDOS VOOR LATER:
+Huidige databaseversie bekijken:                                                    docker compose exec api alembic current
+Alle migraties bekijken:                                                            docker compose exec api alembic history
+Een nieuwe migratie genereren nadat je een model hebt toegevoegd of aangepast:      docker compose exec api alembic revision --autogenerate -m "Beschrijving van wijziging"
+Een migratie doorvoeren in de database:                                             docker compose exec api alembic upgrade head
+
+
+DEEL 7
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Ik heb ook alvast de basis opgezet voor het automatisch testen van versie 2 met Pytest.
+Hiervoor hebben we een aparte requirements-dev.txt aangemaakt. Hierin staan de packages die we nodig hebben voor het ontwikkelen en testen van de API.
+
+
+stap 1:
+Zorg ervoor dat je in code2 zit en dat je virtual environment actief is.
+run dan:               python -m pip install -r requirements-dev.txt
+
+stap 2:
+Run alle tests met:    python -m pytest -v
+
+Ik heb alvast 2 tests aangemaakt om te controleren of de API en de healthcheck werken.
+Deze horen allebei te slagen.
+
+
+
+DEEL 8
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Als je op een andere dag verder wilt werken aan CargoHub V2 dan doe je:
+
+Starten->
+Terminal 1:
+Ga naar code2 en activeer eventueel je virtual environment.
+Windows:                    .\.venv\Scripts\Activate.ps1
+Mac:                        source .venv/bin/activate
+
+Terminal 2:
+Start de SSH-tunnel:        ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 5433:127.0.0.1:5432 GEBRUIKERSNAAM@SERVER_IP
+Laat deze terminal open staan!!!!!!!
+
+
+Terminal 1:
+Zorg dat Docker Desktop draait en run:      docker compose up -d
+
+Open daarna:                                http://localhost:8000/docs
+
+
+eindigen->
+Wanneer je klaar bent met werken:
+
+Terminal 1:                                 docker compose down
+
+Terminal 2:                                 CTRL + C om de SSH-tunnel af te sluiten.
