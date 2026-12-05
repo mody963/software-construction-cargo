@@ -64,7 +64,12 @@ class ApiRequestHandler(http.server.BaseHTTPRequestHandler):
             if not resource_paths or not resource_paths[0]:
                 self.send_json(404)
                 return None, None
-            # Check direct of de user rechten heeft voor dit specifieke pad en methode
+
+            if ( required_method.lower() == "delete" and len(resource_paths) == 1 and resource_paths[0] in CONTROLLERS):
+                self.send_json(405)
+                return None, None
+            
+                # Check direct of de user rechten heeft voor dit specifieke pad en methode
             if not auth_provider.has_access(user, resource_paths, required_method):
                 self.send_json(403)
                 return None, None
@@ -104,6 +109,9 @@ class ApiRequestHandler(http.server.BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         self._handle_api_method("DELETE")
+
+    def do_PATCH(self):
+        self.send_json(405)
 
 
 if __name__ == "__main__":

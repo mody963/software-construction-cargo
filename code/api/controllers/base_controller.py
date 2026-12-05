@@ -36,6 +36,11 @@ class BaseController:
         if len(paths) > 1:
             try:
                 resource_id = int(paths[1])
+
+                # FIX: Validate resource ID
+                if resource_id < 0:
+                    return 400, {"error": "ID must be greater than zero"}
+
             except ValueError:
                 return 400, {"error": "ID must be an integer"}
 
@@ -65,11 +70,25 @@ class BaseController:
                     return 201, None
 
                 except ValueError as error:
-                    if resource == Resource.ORDERS:
 
-                        if str(error) == "An item with this key already exists.":
+                    if resource == Resource.ITEMS:
+                        if str(error) in {
+                            "Item line does not exist.",
+                            "Item group does not exist.",
+                            "Item type does not exist.",
+                            "Supplier does not exist.",
+                            "Item code already exists."
+                        }:
+                            return 400, {"error": str(error)}
+
+                    # Duplicate ID validation
+                    if str(error) == "An item with this key already exists.":
+                        if resource == Resource.ORDERS:
                             return 409, {"error": str(error)}
 
+                        return 400, {"error": str(error)}
+
+                    if resource == Resource.ORDERS:
                         if str(error) in {
                             "Order item amount must be greater than zero.",
                             "Insufficient stock for order item.",
@@ -80,6 +99,11 @@ class BaseController:
                             return 400, {"error": str(error)}
 
                     raise
+            if len(paths) == 2:
+                get_function = cls.GET_FUNCTIONS.get((resource, "id"))
+                if get_function is not None and get_function(resource_id) is None:
+                    return 404, None
+            
 
             # PUT
             try:
@@ -87,6 +111,16 @@ class BaseController:
                 return 200, None
 
             except ValueError as error:
+
+                if resource == Resource.ITEMS:
+                    if str(error) in {
+                        "Item line does not exist.",
+                        "Item group does not exist.",
+                        "Item type does not exist.",
+                        "Supplier does not exist.",
+                        "Item code already exists."
+                    }:
+                        return 400, {"error": str(error)}
                 if (
                     resource == Resource.ORDERS
                     and str(error) == "Order does not exist."
