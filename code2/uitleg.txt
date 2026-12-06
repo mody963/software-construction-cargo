@@ -1,0 +1,272 @@
+In versie 2 gaan we gebruik maken van de postgresql db en fast API. Hiervoor maken we ook gebruik van een server die is aangevraagd aan de school (zie inlog gegevens die ik heb toegestuurd)
+
+Omdat ik de PostgreSQL-database en de basisstructuur van versie 2 al hebt opgezet, hoeven jullie niet opnieuw een database of een PostgreSQL-server aan te maken. 
+Jullie moeten alleen hun eigen lokale ontwikkelomgeving instellen en verbinding maken met de bestaande database op de VM-server.
+
+
+
+
+
+DEEL 1
+--------------------------------------------------------------------------------------------------------------------------------------------------
+stap 1:
+Open carggohub proj in je terminal. wss zit je nu nog in de map code van versie 1 en je oude virtual envoirement (venv). hier gaan we uit. 
+dit kun je doen door in je terminal:     deactivate 
+te doen. hiermee deactiveer je dus je venv. dit is nodig omdat de venv van 2 apparte dependancies gaat hebben.
+
+
+stap 2.
+ga terug naar de hoofdmap dus:      cd ..
+ga vervolgends naar code2 dus:      cd code2
+
+
+stap 3.
+we moeten nu de python versie controleren want we moeten allemaal wel dezelfde python versie gaan gebruiken anders kennen we conflicten krijgen. 
+windows:  py -3.13 --version
+mac:      python3.13 --version
+output hoort:     Python 3.13.x   te zijn
+
+
+stap 4:
+we gaan nu een nieuwe venv aan maken voor versie 2. 
+windows:   py -3.13 -m venv .venv
+mac:       python3.13 -m venv .venv
+
+als je dit hebt gerund is het nu ook aangemaakt. hierna ga je het activeren want anders heb je er niks aan. 
+windows(powershell):       .\.venv\Scripts\Activate.ps1
+windows(comand prompt):    .venv\Scripts\activate.bat
+mac:                       .venv\Scripts\activate.bat
+als dit gelukt is hoor je iets van (.venv) cargohub te zien staam. gewoon zoals het bij de eerste ook was als je zag dat je in de venv zat. 
+
+
+stap 5:
+run dit:    python -m pip install --upgrade pip
+want dit is natuurlijk de package manager. 
+
+
+stap 6:
+in de requirements file staan nu alle requiremeents die we nodig hebben. atm is dat:
+fastAPI-> gebruikte framework
+uvicorn -> server waar fastAPI op draait
+sqlalchemy -> ORM voor de db bewerkingen dus .find() ipv de SELECT
+pyscopy -> voor de communicatie tussen python en postgresql
+python-dotenv -> inladen van de database gegevens
+alembic -> hiermee kan je db wijzigingen beheren. voor meer info-> https://medium.com/@rajeshpachaikani/using-alembic-with-fastapi-and-postgresql-no-bullshit-guide-b564ae89f4be
+
+nou, dat is wat wat doet de command is:      python -m pip install -r requirements.txt
+LAAT DEZE TERMINAL OPEN STAAN!!
+
+
+
+DEEL 2
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+nu we de dependancys hebben gedownload en in de nieuwe venv zitten moet je ook de connectie maken met de vertual machine server. geldig tot februari 2027
+
+stap1:
+de terminal die je net had open staan die mag je open laten zoals k al zei. we gaan nu namelijk 2 terminals gebruiken. 
+voor terminal 2 gebruiken we geen vertual envoirement. mocht je in de nieuw geopende terminal dat alsnog hebben doe dan weer:           deactivate
+
+stap 2:
+sat je nu in gaat vullen dat is je connectie dus ligt er natuurlijk aan wie je bent maar->>>>>
+
+SERVER_IP: dat is hetgeen wat er staat in de discord screenshot zie mapje notes en dan gepinde comment de foto. voor veiligheid zet k deze nie in de public repo. 
+
+ssh mo@SERVER_IP 
+ssh daan@SERVER_IP
+ssh fernando@SERVER_IP
+
+bij de activering gaat het wss vragen om een "fingerprint"te accepteren. typ in yes 
+
+
+stap 3:
+voer je wachtwoord in. deze heb ik prive naar iedereen door gestuurd. het is idd zo dat je tijdens het typen geen sterretjes of letters
+of wat dan ook ziet. dit klopt gewoon dus vul het in en klik op enter. 
+
+stap 4:
+doe even controleren of alles klopt dus 
+controleer of je bent ingelogd met welk account:       whoami 
+controleert oo welke machine je bent ingelogd:         hostname
+
+
+stap 5: 
+run dit:     exit
+hiermee ga je dus terug naar de lokale computer en zit je niet meer in je ssh session. 
+
+LAAT NOGSTEEDS DIE TERMINALS OPEN STAAN. 
+
+
+
+DEEL 3
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+we hebben nu de verbinding met ssh gecontroleerd en de venv opgezet we gaan nu de postgresql connectie maken. 
+
+stap 1:
+voer in terminal 1 nu:          ssh -N -L 5433:127.0.0.1:5432 GEBRUIKERSNAAM@SERVER_IP
+
+hierbij weer op basis van-> 
+mo@SERVER_IP 
+daan@SERVER_IP
+fernando@SERVER_IP
+
+stap 2:
+alr ga nu effe uit je terminal, niet volledig sluiten en maak nu in de layer van code dus op dezelfde laag als .env.example
+hier ga je nu dus ook een .env file aanmaken. 
+DB_HOST=127.0.0.1
+DB_PORT=5433
+DB_NAME=cargohub_v2
+DB_USER=
+DB_PASSWORD=
+
+vul dit in met je eigen username en wachtwoord, deze heb ik je prive doorgestuurd. 
+
+stap 3:
+run dit:        python -c "from dotenv import load_dotenv; import os; from sqlalchemy import create_engine, text; load_dotenv(); engine = create_engine(os.environ['DATABASE_URL']); conn = engine.connect(); print(conn.execute(text('SELECT current_user, current_database()')).fetchone()); conn.close()"
+als deze goed runt krijg je ('username', 'cargohub_v2') te zien. 
+
+
+
+stap 4:
+we gaan nu de fast api applicatie opstarten 
+run dit:           python -m uvicorn api.main:app --reload
+open daarna:       http://localhost:8000/docs
+
+DIT HOEF JE MAAR 1X TE DOEN
+
+
+DEEL 4
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ste je wil nu opnieuw aan de carghub werken op een andere dag dan doe je:
+
+stap 1:
+terminal 1-> 
+run:     cd code2
+
+stap 2:
+terminal 1 ->
+als het nog niet is gestart dan windows:        .\.venv\Scripts\Activate.ps1
+mac:        source .venv/bin/activate
+
+terminal 2->
+run:         ssh -N -L 5433:127.0.0.1:5432 GEBRUIKERSNAAM@SERVER_IP
+
+terminal 1-> 
+run:         python -m uvicorn api.main:app --reload
+
+
+
+DEEL 5
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Ik heb voor versie 2 ook Docker en Docker Compose geconfigureerd. Hiermee kunnen we allemaal in dezelfde omgeving werken en voorkomen we zoveel mogelijk verschillen 
+tussen onze computers.
+
+stap 1:
+Zorg ervoor dat je Docker Desktop hebt geïnstalleerd en dat deze ook daadwerkelijk draait.
+
+stap 2:
+Omdat we gebruik maken van een SSH-tunnel naar de PostgreSQL-server moeten we host networking aanzetten binnen Docker Desktop.
+
+Ga naar:
+Settings -> Resources -> Network -> Enable host networking
+Klik daarna op Apply & Restart
+Dit hoef je maar 1x te doen
+
+stap 3:
+Zorg ervoor dat je SSH-tunnel actief is in terminal 2
+Zorg er ook voor dat je uvicorn niet nog los hebt draaien, anders gebruiken beide applicaties poort 8000.
+
+Ga in terminal 1 naar code2 en run:      docker compose up --build -d
+Hiermee wordt de Docker-image gebouwd en wordt onze FastAPI-applicatie gestart.
+
+stap 4:
+Controleer of de container draait run:        docker compose ps
+
+stap 5:
+Controleer of alles werkt door deze links te openen:
+http://localhost:8000/
+http://localhost:8000/docs
+http://localhost:8000/api/v2/health/
+http://localhost:8000/api/v2/health/db
+Bij die laatste hoort database: connected terug te komen.
+
+
+
+stap 6:
+Mocht je de logs willen bekijken dan kan dit met:      docker compose logs -f api
+Met CTRL + C stop je alleen het bekijken van de logs, de container blijft gewoon draaien.
+Als je klaar bent met werken kun je Docker stoppen met:          docker compose down
+Je verwijdert hiermee niet de gegevens uit de PostgreSQL-database op de VM-server.
+
+
+DEEL 6
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Voor versie 2 maken we gebruik van Alembic. Dit is iets waarmee we wijzigingen aan de structuur van onze database kunnen beheren.
+Stel je maakt een nieuw model aan of je voegt een kolom, tabel of relatie toe, dan kunnen we deze wijzigingen met Alembic doorvoeren in PostgreSQL \
+zonder dat we dit allemaal handmatig met SQL hoeven te doen.
+Ik heb Alembic al geconfigureerd dus jullie hoeven zelf GEEN alembic init meer te doen.
+
+stap 1:
+Zorg ervoor dat Docker draait en dat je SSH-tunnel actief is.
+
+stap 2:
+Controleer of Alembic verbinding kan maken met de database run:     docker compose exec api alembic current
+Als dit goed gaat hoort er iets te staan van:
+INFO [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO [alembic.runtime.migration] Will assume transactional DDL.
+
+
+HANDIGE COMMANDOS VOOR LATER:
+Huidige databaseversie bekijken:                                                    docker compose exec api alembic current
+Alle migraties bekijken:                                                            docker compose exec api alembic history
+Een nieuwe migratie genereren nadat je een model hebt toegevoegd of aangepast:      docker compose exec api alembic revision --autogenerate -m "Beschrijving van wijziging"
+Een migratie doorvoeren in de database:                                             docker compose exec api alembic upgrade head
+
+
+DEEL 7
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Ik heb ook alvast de basis opgezet voor het automatisch testen van versie 2 met Pytest.
+Hiervoor hebben we een aparte requirements-dev.txt aangemaakt. Hierin staan de packages die we nodig hebben voor het ontwikkelen en testen van de API.
+
+
+stap 1:
+Zorg ervoor dat je in code2 zit en dat je virtual environment actief is.
+run dan:               python -m pip install -r requirements-dev.txt
+
+stap 2:
+Run alle tests met:    python -m pytest -v
+
+Ik heb alvast 2 tests aangemaakt om te controleren of de API en de healthcheck werken.
+Deze horen allebei te slagen.
+
+
+
+DEEL 8
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Als je op een andere dag verder wilt werken aan CargoHub V2 dan doe je:
+
+Starten->
+Terminal 1:
+Ga naar code2 en activeer eventueel je virtual environment.
+Windows:                    .\.venv\Scripts\Activate.ps1
+Mac:                        source .venv/bin/activate
+
+Terminal 2:
+Start de SSH-tunnel:        ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 5433:127.0.0.1:5432 GEBRUIKERSNAAM@SERVER_IP
+Laat deze terminal open staan!!!!!!!
+
+
+Terminal 1:
+Zorg dat Docker Desktop draait en run:      docker compose up -d
+
+Open daarna:                                http://localhost:8000/docs
+
+
+eindigen-> 
+Wanneer je klaar bent met werken:
+
+Terminal 1:                                 docker compose down
+
+Terminal 2:                                 CTRL + C om de SSH-tunnel af te sluiten.

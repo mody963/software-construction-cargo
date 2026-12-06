@@ -58,17 +58,22 @@ SCHEMAS = {
         "type": "object",
         "properties": {
             "id": {"type": "integer"},
-            "code": {"type": "string"}, # In de documentatie heet de resource 'code', in het model 'name'
+            "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255,
+                "pattern": r"\S"
+            },
             "description": {"type": "string"},
             "barcode": {"type": "string"},
             "model_number": {"type": "string"},
-            "commodity_code": {"type": ["string", "integer"]}, 
-            "unit_weight": {"type": "number"}, # Number is voor floats/decimals
+            "commodity_code": {"type": ["string", "integer"]},
+            "unit_weight": {"type": "number", "minimum": 0},
             "item_line_id": {"type": "integer"},
             "item_group_id": {"type": "integer"},
             "item_type_id": {"type": "integer"},
-            "min_purchase_qty": {"type": "integer"},
-            "case_size": {"type": "integer"},
+            "min_purchase_qty": {"type": "integer", "minimum": 0},
+            "case_size": {"type": "integer", "minimum": 1},
             "packaging_type": {"type": "string"},
             "order_multiple": {"type": "integer"},
             "supplier_id": {"type": "integer"},
@@ -76,15 +81,26 @@ SCHEMAS = {
             "created_at": {"type": "string"},
             "updated_at": {"type": "string"}
         },
-        "required": ["id", "description", "item_line_id", "item_group_id", "item_type_id", "supplier_id"],
-        "additionalProperties": True 
+        "required": [
+            "id",
+            "description",
+            "item_line_id",
+            "item_group_id",
+            "item_type_id",
+            "supplier_id"
+        ],
+        "additionalProperties": True
     },
 
     "item_lines": {
         "type": "object",
         "properties": {
             "id": {"type": "integer"},
-            "name": {"type": "string"},
+            "name": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": r"\S"
+            },
             "description": {"type": "string"},
             "created_at": {"type": "string"},
             "updated_at": {"type": "string"}
@@ -97,7 +113,11 @@ SCHEMAS = {
         "type": "object",
         "properties": {
             "id": {"type": "integer"},
-            "name": {"type": "string"},
+            "name": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": r"\S"
+            },
             "description": {"type": "string"},
             "created_at": {"type": "string"},
             "updated_at": {"type": "string"}
