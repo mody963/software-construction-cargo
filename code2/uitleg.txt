@@ -35,7 +35,7 @@ mac:       python3.13 -m venv .venv
 als je dit hebt gerund is het nu ook aangemaakt. hierna ga je het activeren want anders heb je er niks aan. 
 windows(powershell):       .\.venv\Scripts\Activate.ps1
 windows(comand prompt):    .venv\Scripts\activate.bat
-mac:                       .venv\Scripts\activate.bat
+mac:                       .venv\Scripts\activate.bat // NEE JE MOET source .venv/bin/activate
 als dit gelukt is hoor je iets van (.venv) cargohub te zien staam. gewoon zoals het bij de eerste ook was als je zag dat je in de venv zat. 
 
 
