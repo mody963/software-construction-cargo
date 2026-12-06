@@ -264,7 +264,7 @@ Zorg dat Docker Desktop draait en run:      docker compose up -d
 Open daarna:                                http://localhost:8000/docs
 
 
-eindigen->
+eindigen-> 
 Wanneer je klaar bent met werken:
 
 Terminal 1:                                 docker compose down
