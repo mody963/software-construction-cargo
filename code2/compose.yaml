@@ -9,8 +9,18 @@ services:
       - .env
 
     volumes:
-      - ./api:/app/api
-      - ./migrations:/app/migrations
-      - ./alembic.ini:/app/alembic.ini
+    - ./api:/app/api
+    - ./migrations:/app/migrations
+    - ./alembic.ini:/app/alembic.ini
+    - ../code/data:/app/data:ro
+    - ./scripts:/app/scripts:ro
 
     command: python -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+
+# hierin wordt aangegegevn aan docker hoe de fast api is opgebouwd. 
+# Hierdoor hoef je niet iedere keer handmatig alle instellingen en commando's mee te geven wanneer je Docker opstart.
+# hierdoor gaat het naar service, api, build. gebruikt huidige map als container build en zoekt standaard naar dockerfile voor image
+# conatinername: geeft container een vaste naam, 
+# network hose: Hiermee geef je aan dat de container gebruikmaakt van het netwerk van je host, in plaats van een standaard geïsoleerd Docker-netwerk. 
+# Dit is vanwege de SSH-tunnel naar PostgreSQL. namelijk via 127.0.0.1:5433
+
