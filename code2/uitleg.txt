@@ -103,10 +103,6 @@ we hebben nu de verbinding met ssh gecontroleerd en de venv opgezet we gaan nu d
 stap 1:
 voer in terminal 1 nu:          ssh -N -L 5433:127.0.0.1:5432 GEBRUIKERSNAAM@SERVER_IP
 
-hierbij weer op basis van-> 
-mo@SERVER_IP 
-daan@SERVER_IP
-fernando@SERVER_IP
 
 stap 2:
 alr ga nu effe uit je terminal, niet volledig sluiten en maak nu in de layer van code dus op dezelfde laag als .env.example
