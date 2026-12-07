@@ -84,7 +84,7 @@ def test_update_client(service, repository, valid_data):
 def test_update_nonexistent_client(service, repository, valid_data):
     repository.get_by_id.return_value = None
 
-    data = ClientUpdate(**valid_data.model_dump()
+    data = ClientUpdate(**valid_data.model_dump())
     with pytest.raises(NotFoundException):
         service.update(999999, data)
 
