@@ -1,8 +1,9 @@
 from fastapi import APIRouter
 
 from api.routes.health_router import router as health_router
-
+from api.routes.warehouse_router import router as warehouse_router
 
 api_router = APIRouter()
 
 api_router.include_router(health_router)
+api_router.include_router(warehouse_router)
