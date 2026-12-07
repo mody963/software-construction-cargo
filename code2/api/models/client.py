@@ -4,12 +4,12 @@ from api.database.connection import Base #SQLAlchemy vertellen dat onze class ee
 from datetime import datetime
 
 
-class Client(Base):
+class Client(Base): # hierin overerven van base class omdat deze declarative base heeft staan. 
     __tablename__ = "clients"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     # 12 veldjes hierbij ogen ze niet 0 zijn dus vandaar dart de nullable false
-    name: Mapped[str] = mapped_column(String(150), nullable=False)
+    name: Mapped[str] = mapped_column(String(150), nullable=False) # mapped_column maakt er daadwerkelijk een vcolom van en dan met max lengte 150 in dit geval. 
     address: Mapped[str] = mapped_column(String(255), nullable=False)
     city: Mapped[str] = mapped_column(String(100), nullable=False)
     zip_code: Mapped[str] = mapped_column(String(30), nullable=False)
