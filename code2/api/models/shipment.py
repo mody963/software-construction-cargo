@@ -1,8 +1,11 @@
 from sqlalchemy import String, DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from api.database.connection import Base
 from datetime import datetime
 
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from code2.api.models.shipment_items import ShipmentItem
 
 class Shipment(Base):
     __tablename__ = "shipments"
@@ -29,3 +32,9 @@ class Shipment(Base):
         onupdate=func.now(),
         nullable=False
     )
+
+    items: Mapped[list["ShipmentItem"]] = relationship("ShipmentItem", back_populates="shipment", cascade="all, delete-orphan", passive_deletes=True)
+
+    # gebruik gemaakt van de module relations van orm omdat orm dan de relatie herkent en met 
+    # .items hiermee kan je via shimpent.items alle shimpentItems ophalen en andersom
+    # met shipment_item.shipment kan je de shipment bij een shimpent_item ophalen.

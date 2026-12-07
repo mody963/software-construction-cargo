@@ -1,6 +1,11 @@
 from sqlalchemy import ForeignKey, CheckConstraint, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from api.database.connection import Base
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from api.models.shipment import Shipment
 
 
 class ShipmentItem(Base):
@@ -17,3 +22,10 @@ class ShipmentItem(Base):
     shipment_id: Mapped[int] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), nullable=False) #ondelte="CASCADE" dit betekent dat als de shipment die gelinkt is gedelete wordt ook het shipmentItem wordt verwijdert door postgresql
     item_id: Mapped[int] = mapped_column(nullable=False, index=True) # zelfde als order id wanneer item af is Foreignkey item.id gebruiken zoals ook bij shiments.id
     amount: Mapped[int] = mapped_column(nullable=False)
+
+    shipment: Mapped["Shipment"] = relationship("Shipment", back_populates="items")
+
+    
+    # gebruik gemaakt van de module relations van orm omdat orm dan de relatie herkent en met 
+    # .items hiermee kan je via shimpent.items alle shimpentItems ophalen en andersom
+    # met shipment_item.shipment kan je de shipment bij een shimpent_item ophalen.
