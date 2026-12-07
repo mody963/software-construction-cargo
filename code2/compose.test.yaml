@@ -1,0 +1,10 @@
+services:
+  test-db:
+    image: postgres:17
+    container_name: cargohub-test-db
+    environment:
+      POSTGRES_DB: cargohub_test
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+    ports:
+      - "127.0.0.1:5434:5432"
