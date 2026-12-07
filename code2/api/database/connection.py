@@ -22,7 +22,7 @@ engine = create_engine(
 SessionLocal = sessionmaker(bind=engine)
 
 
-class Base(DeclarativeBase):
+class Base(DeclarativeBase): # bestaande class van sqlalchemy hierdoor weet het dat het een tabel in postgresql moet vertegenwoordiggen. 
     pass
 
 
