@@ -2,7 +2,7 @@ from alembic import context
 from logging.config import fileConfig
 
 from api.database.connection import Base, engine
-
+from api.models.warehouse import Warehouse  # noqa: F401
 
 config = context.config
 
