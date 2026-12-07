@@ -63,7 +63,7 @@ def test_get_supplier_invalid_id_400(_data: dict[str, str]):
 def test_post_supplier_201(_data: dict[str, str]):
     url: str = f"http://{_data['host']}{_data['api_path']}suppliers"
     json_body: dict[str, Any] = {
-        "id": 1,
+        "id": 100,
         "code": "string",
         "name": "string",
         "address": "string",
