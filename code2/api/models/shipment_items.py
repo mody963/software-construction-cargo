@@ -16,7 +16,7 @@ class ShipmentItem(Base):
         UniqueConstraint("shipment_id", "item_id", name="uq_shipment_items_shipment_item"),
     )
 # met __table_args__ kan je extra constraints toevoegen hier moet de amount meer dan 0 zijn 
-# en moet de shimpent_id en item_id uniek zijn
+# en er mogen geen dubbele ShipmentItems in staan door shipmentid en itemid als combinatie uniek temaken
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     shipment_id: Mapped[int] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), nullable=False) #ondelte="CASCADE" dit betekent dat als de shipment die gelinkt is gedelete wordt ook het shipmentItem wordt verwijdert door postgresql
@@ -25,7 +25,7 @@ class ShipmentItem(Base):
 
     shipment: Mapped["Shipment"] = relationship("Shipment", back_populates="items")
 
-    
+
     # gebruik gemaakt van de module relations van orm omdat orm dan de relatie herkent en met 
     # .items hiermee kan je via shimpent.items alle shimpentItems ophalen en andersom
     # met shipment_item.shipment kan je de shipment bij een shimpent_item ophalen.
