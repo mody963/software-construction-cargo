@@ -63,21 +63,21 @@ def test_get_supplier_invalid_id_400(_data: dict[str, str]):
 def test_post_supplier_201(_data: dict[str, str]):
     url: str = f"http://{_data['host']}{_data['api_path']}suppliers"
     json_body: dict[str, Any] = {
-        "id": 100,
-        "code": "string",
-        "name": "string",
-        "address": "string",
-        "city": "string",
-        "zip_code": "string",
-        "province": "string",
-        "country": "string",
-        "contact_name": "string",
-        "phone_number": "string",
-        "reference": "string"
-    }
+    "id": 999999,
+    "code": "SUP-TEST-001",
+    "name": "Test Supplier",
+    "address": "Teststraat 10",
+    "city": "Rotterdam",
+    "zip_code": "3011 AA",
+    "province": "Zuid-Holland",
+    "country": "Netherlands",
+    "contact_name": "Test Manager",
+    "phone_number": "0612345678",
+    "reference": "TEST001"
+}
     response = requests.post(
         url, headers={'API_KEY': _data['api_key']}, json=json_body)
-    assert response.status_code == 201
+    assert response.status_code == 201, response.text
 
 
 # Verkeerde types, strings waar int's en int's waar strings

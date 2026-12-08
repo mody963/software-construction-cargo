@@ -7,6 +7,7 @@ from sqlalchemy.orm import sessionmaker
 from api.main import app
 from api.database.connection import Base, get_db
 from api.models.warehouse import Warehouse
+from api.models.client import Client  
 
 TEST_DATABASE_URL = (
     "postgresql+psycopg://test_user:test_password"
