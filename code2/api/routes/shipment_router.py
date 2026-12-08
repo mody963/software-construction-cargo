@@ -63,7 +63,33 @@ def delete(
     service.delete(shipment_id)
 
 
+@router.get("/{shipment_id}/items", response_model=list[ShipmentItemResponse])
+def get_items(
+    shipment_id: int,
+    service: ShipmentService = Depends(get_shipment_service)
+):
+    return service.get_items(shipment_id)
+
+@router.put("/{shipment_id}/items", response_model=ShipmentResponse)
+def update_items(
+    shipment_id: int,
+    data: ShipmentItemsUpdate,
+    service: ShipmentService = Depends(get_shipment_service)
+):
+    return service.update_items(shipment_id, data)
 
 
+@router.get("/{shipment_id}/orders", response_model=int)
+def get_order(
+    shipment_id: int,
+    service: ShipmentService = Depends(get_shipment_service)
+):
+    return service.get_order(shipment_id)
 
-
+@router.put("/{shipment_id}/orders", response_model=ShipmentResponse)
+def update_order(
+    shipment_id: int,
+    data: ShipmentOrderUpdate,
+    service: ShipmentService = Depends(get_shipment_service)
+):
+    return service.update_order(shipment_id, data)
