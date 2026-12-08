@@ -1,3 +1,8 @@
 [run]
-# Negeer de testbestanden bij het berekenen van het dekkingspercentage
-omit = test/*
+source = ${CARGOHUB_CODE_PATH}/api
+data_file = ${CARGOHUB_CODE_PATH}/.coverage
+parallel = True
+sigterm = True
+
+# Negeer testbestanden
+omit = */test/*

@@ -2,7 +2,7 @@ import shutil # dit kan een volledige datamap kopieren.
 import subprocess # start afzonderlijke pytests 
 import sys # zorgt dat je wel dezelfde python interperter en venv kan blijven gebruiken =
 import time # controleerd of de api gereed is
-
+import os 
 from pathlib import Path # om makkelijker te werken met bestandspaden
 from tempfile import TemporaryDirectory # dit maakt een tijdelijke map waar je de gekopeerde data in kan zetten die automatisch verwijdert na gebruik. 
 
@@ -52,9 +52,27 @@ with socketserver.TCPServer(
         #  zit zorgt dat je nu dus de rootpath aanpast zodat het de alles vanuit de "nieuwe map" runt. omdat het namelijk bij de resources allemaal gebruik maakt van de ROOTHPATH in de dataprovider en authprovider
         # bij authprovider wordt dus ook gezorgd dat de tijdelijke api dezelfde gebruikers apikeys en authorisatie reges gebruikt. 
 
+        # Start de API met coverage wanneer coverage actief is.
+        command = [sys.executable]
+
+        if os.getenv("COVERAGE_RUN"):
+            command.extend([
+                "-m", "coverage", "run",
+                "--rcfile", str(api_path / ".coveragerc")
+            ])
+
+        server_file = temp_path / "test_server.py"
+        server_file.write_text(server_code)
+
+        command.append(str(server_file))
+
         process = subprocess.Popen(
-            [sys.executable, "-c", server_code],
-            cwd=api_path
+            command,
+            cwd=api_path,
+            env={
+                **os.environ,
+                "PYTHONPATH": str(api_path)
+            }
         )
 
         try:

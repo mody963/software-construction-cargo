@@ -2,13 +2,14 @@ name: API CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main", "dev" ]
+    branches: ["main", "dev"]
   pull_request:
-    branches: [ "main", "dev" ]
+    branches: ["main", "dev"]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
     - uses: actions/checkout@v4
 
@@ -52,36 +53,30 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
-    - name: Start API Server
-      working-directory: ./code/api
-      run: |
-          # Start de API op de achtergrond (&) zodat de pipeline verder kan
-          python main.py &
-
-          # Wacht tot poort 3000 reageert (max 10 pogingen van 1 seconde) in plaats van blind 'sleep 3'
-          for i in {1..10}; do
-            if curl -s curl -s -o /dev/null http://localhost:3000 > /dev/null; then
-              echo "Server is klaar na $i seconde(n)"
-              break
-            fi
-            sleep 1
-          done
-
     - name: Test with pytest & run coverage
       working-directory: ./code
+      env:
+        CARGOHUB_CODE_PATH: ${{ github.workspace }}/code
+        COVERAGE_RCFILE: ${{ github.workspace }}/code/api/.coveragerc
+        COVERAGE_RUN: "1"
       run: |
-        coverage run --rcfile=api/.coveragerc -m pytest test/integration/
+        coverage erase
+        python -m pytest test/integration/
+        coverage combine
         coverage xml
 
     - name: Run code coverage report
       working-directory: ./code
+      env:
+        CARGOHUB_CODE_PATH: ${{ github.workspace }}/code
+        COVERAGE_RCFILE: ${{ github.workspace }}/code/api/.coveragerc
       run: |
-        coverage report --format=markdown >> $GITHUB_STEP_SUMMARY
+        coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
         coverage report --fail-under=70
-
+    
     - name: Store coverage report
       uses: actions/upload-artifact@v4
       with:
         name: coverage-report
         path: code/coverage.xml
-      if: ${{ failure() }}
+      if: always()
