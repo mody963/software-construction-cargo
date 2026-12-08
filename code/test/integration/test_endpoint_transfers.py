@@ -152,10 +152,10 @@ def test_put_transfer_wrong_key_403(_data: dict[str, str]) -> None:
 
 # DELETE
 
-def test_delete_transfers_collection_not_allowed_403(_data: dict[str, str]) -> None:
+def test_delete_transfers_collection_not_allowed_405(_data: dict[str, str]) -> None:
     url: str = f"http://{_data['host']}{_data['api_path']}transfers"
     response = requests.delete(url, headers={'API_KEY': _data['api_key']})
-    assert response.status_code == 403
+    assert response.status_code == 405
 
 
 def test_delete_transfer_wrong_key_403(_data: dict[str, str]) -> None:
