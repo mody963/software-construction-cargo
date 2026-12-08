@@ -83,3 +83,9 @@ class ShipmentRepository:
         shipment.order_id = order_id
         return self.update(shipment)
 
+    def commit(self) -> None:
+        self.db.commit()
+
+    def rollback(self) -> None:
+        self.db.rollback()
+    
