@@ -1,6 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
-
+from sqlalchemy.orm import Session, selectinload
 from api.models.shipment import Shipment, ShipmentStatus
 from api.models.shipment_items import ShipmentItem
 
@@ -10,15 +9,17 @@ class ShipmentRepository:
         self.db = db
 
     def get_all(self, status: ShipmentStatus | None = None) -> list[Shipment]:
-        statement = select(Shipment)
+        statement = select(Shipment).options(selectinload(Shipment.items))
 
         if status is not None:
             statement = statement.where(Shipment.shipment_status == status)
 
         return list(self.db.scalars(statement).all())
-
-        # Als er een status word meegegeven filteren we hierop.
-        # Anders halen we gewoon alle shipments op.
+    
+        # Met selectinload halen we de gekoppelde items in batches op.
+        # Hierdoor hoeven we niet voor iedere shipment een aparte query uit te voeren.
+        # nogsteeds de mogelijkheid om op status te filteren
+    
 
     def get_by_id(self, shipment_id: int) -> Shipment | None:
         return self.db.get(Shipment, shipment_id)
