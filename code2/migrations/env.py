@@ -5,6 +5,9 @@ from api.database.connection import Base, engine
 from api.models.warehouse import Warehouse  # noqa: F401
 from api.models.client import Client  # noqa: F401
 
+from api.models.shipment import Shipment
+from api.models.shipment_items import ShipmentItem
+
 config = context.config
 
 if config.config_file_name is not None:
