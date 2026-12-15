@@ -8,6 +8,9 @@ from api.models.client import Client  # noqa: F401
 from api.models.shipment import Shipment
 from api.models.shipment_items import ShipmentItem
 
+from api.models.order import Order
+from api.models.order_item import OrderItem
+
 config = context.config
 
 if config.config_file_name is not None:
