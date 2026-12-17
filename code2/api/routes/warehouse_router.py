@@ -6,6 +6,10 @@ from api.repositories.warehouse import WarehouseRepository # Databasebewerkingen
 from api.services.warehouse import WarehouseService # Business logic
 from api.schemas.warehouse import WarehouseResponse, WarehouseCreate, WarehouseUpdate # Structuur van de API-response
 
+from api.schemas.location import LocationResponse
+from api.services.location import LocationService
+from api.routes.location_router import get_location_service
+
 router = APIRouter(
     prefix="/warehouses",
     tags=["Warehouses"]
@@ -30,6 +34,16 @@ def get_by_id(
     service: WarehouseService = Depends(get_warehouse_service)
 ):
     return service.get_by_id(warehouse_id)
+
+@router.get(
+    "/{warehouse_id}/locations",
+    response_model=list[LocationResponse]
+)
+def get_locations(
+    warehouse_id: int,
+    service: LocationService = Depends(get_location_service)
+):
+    return service.get_by_warehouse_id(warehouse_id)
 
 @router.post("", response_model=WarehouseResponse, status_code=201)
 def create(
