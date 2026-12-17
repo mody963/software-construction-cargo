@@ -2,6 +2,11 @@ from sqlalchemy import String, DateTime, func  #Tekst opslaan in PostgreSQL
 from sqlalchemy.orm import Mapped, mapped_column #Aangeven welk Python-type gekoppeld is aan een databasekolom
 from api.database.connection import Base #SQLAlchemy vertellen dat onze class een ORM-model is
 from datetime import datetime
+from typing import TYPE_CHECKING
+from sqlalchemy.orm import relationship
+
+if TYPE_CHECKING:
+    from api.models.location import Location
 
 
 class Warehouse(Base): #dit is een ORM-model.
@@ -29,4 +34,9 @@ class Warehouse(Base): #dit is een ORM-model.
     server_default=func.now(),
     onupdate=func.now(),
     nullable=False
+)
+    locations: Mapped[list["Location"]] = relationship(
+    back_populates="warehouse",
+    passive_deletes="all" #PostgreSQL de verwijderbeperking afdwingen, in plaats van SQLAlchemy de foreign keys te laten leegmaken.
+    #ook kan je straks warehouse.locations of locations.warehouse gebruiken
 )
