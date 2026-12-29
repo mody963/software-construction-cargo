@@ -8,8 +8,9 @@ class ItemGroupRepository:
 
     def get_all(self) -> list[ItemGroup]:
         statement = select(ItemGroup)
-        return list(self.db.scalar(statement).all()) # scalar haallt de volledige items op uit resultatien (dus een group item obj hiero) 
+        return list(self.db.scalars(statement).all()) # scalar haallt de volledige items op uit resultatien (dus een group item obj hiero) 
     # [(ItemGroup1,), (ItemGroup2,), (ItemGroup3,)] dat wordt dus [ItemGroup1, ItemGroup2, ItemGroup3]
+    # scalar is als je maar 1 item op wil halen en scalars is voor meerdere. 
 
     def get_by_id(self, item_group_id: int) -> ItemGroup | None:
         return self.db.get(ItemGroup, item_group_id)
