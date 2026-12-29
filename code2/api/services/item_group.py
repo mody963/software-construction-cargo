@@ -43,11 +43,11 @@ class ItemGroupService:
             self.repository.rollback()
             raise ConflictException("Item group could not be updated due to a database conflict")
 
-    def delete(self, client_is: int) -> None:
-        clients = self.get_by_id(client_is)
+    def delete(self, item_group_id: int) -> None:
+        item_group = self.get_by_id(item_group_id)
 
         try:
-            self.repository.delete(clients)
+            self.repository.delete(item_group)
 
         except IntegrityError:
             self.repository.rollback()
